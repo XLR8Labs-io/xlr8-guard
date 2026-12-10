@@ -1,11 +1,13 @@
 package io.xlr8labs.guard;
 
+import android.app.Application;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Build;
 
 import java.io.File;
 import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import de.robv.android.xposed.IXposedHookLoadPackage;
 import de.robv.android.xposed.IXposedHookZygoteInit;
@@ -48,7 +50,6 @@ import io.xlr8labs.guard.blocker.adnetwork.Hodo;
 import io.xlr8labs.guard.blocker.adnetwork.Inmobi;
 import io.xlr8labs.guard.blocker.adnetwork.Intowow;
 import io.xlr8labs.guard.blocker.adnetwork.Ironsource;
-import io.xlr8labs.guard.blocker.adnetwork.KuAd;
 import io.xlr8labs.guard.blocker.adnetwork.Madvertise;
 import io.xlr8labs.guard.blocker.adnetwork.MasAd;
 import io.xlr8labs.guard.blocker.adnetwork.MdotM;
@@ -85,9 +86,9 @@ public class Main implements IXposedHookZygoteInit, IXposedHookLoadPackage
 
     public static Blocker[] blockers = {
             /* Popular adnetwork */
-            new Ad2iction(), new Adbert(), new Adcolony(), new Adfurikun(), new AdMarvel(), new AppodealMRAID(), new GoogleAdmob(), new GoogleGms(), new Adtech(), new Amazon(), new Amobee(),
+            new Ad2iction(), new Adbert(), new Adcolony(), new Adfurikun(), new AdMarvel(), new AppodealMRAID(), new GoogleAdmob(), new GoogleGmsDoubleClick(), new GoogleGms(), new Adtech(), new Amazon(), new Amobee(),
             new Aotter(), new AppBrain(), new Applovin(), new Appnext(), new Avocarrot(), new Bonzai(), new Chartboost(), new Clickforce(), new Domob(), new Facebook(),
-            new Freewheel(), new Flurry(), new GoogleGmsDoubleClick(), new Hodo(), new Inmobi(), new Intowow(), new Ironsource(), new KuAd(), new mAdserve(), new Madvertise(),
+            new Freewheel(), new Flurry(), new Hodo(), new Inmobi(), new Intowow(), new Ironsource(), new mAdserve(), new Madvertise(),
             new MasAd(), new MdotM(), new Millennial(), new Mobclix(), new MobFox(), new MoPub(), new Nend(), new Og(), new Onelouder(), new OpenX(), new SmartAdserver(), new SourcekitMRAID(),
             new Startapp(), new Tapfortap(), new TWMads(), new UnityAds(), new Vpadn(), new Vpon(), new Vungle(), new Waystorm(), new Yandex(),
             /* Custom Mod*/
@@ -165,42 +166,52 @@ public class Main implements IXposedHookZygoteInit, IXposedHookLoadPackage
             ModuleVisibility.hook(lpparam.classLoader, pref);
         }
 
-        /**
-         * https://developer.android.com/reference/android/app/Application.html#onCreate()
-         * wait for the app started to get remote preferences
-         */
+        // Instrumentation is the path every app takes; Application.onCreate is the fallback for apps that
+        // replace Instrumentation. Each alone misses apps: one whose onCreate skips super.onCreate() never
+        // reaches the Application hook.
+        final AtomicBoolean blockingInstalled = new AtomicBoolean();
+
+        XposedHelpers.findAndHookMethod("android.app.Instrumentation", lpparam.classLoader, "callApplicationOnCreate", Application.class, new XC_MethodHook()
+        {
+            @Override
+            protected void beforeHookedMethod(MethodHookParam param)
+            {
+                if (!blockingInstalled.getAndSet(true))
+                    installBlocking((Application) param.args[0], lpparam);
+            }
+        });
+
         XposedHelpers.findAndHookMethod("android.app.Application", lpparam.classLoader, "onCreate", new XC_MethodHook()
         {
             @Override
             protected void afterHookedMethod(MethodHookParam param)
             {
-                final String packageName = lpparam.packageName;
-                Context context = Util.getCurrentApplication();
-
-                if (null == context)
-                {
-                    Util.log(packageName, "failed to get context");
-                    return;
-                }
-
-                if (isEnabled(pref, packageName))
-                {
-                    Util.log(packageName, "is enabled for XLR8 Guard");
-
-                    // Api based blocking
-                    ApiBlocking.handle(packageName, lpparam, param);
-                    appSpecific(packageName, lpparam);
-
-                    // Name based blocking
-                    NameBlocking.nameBasedBlocking(packageName, lpparam);
-
-                    // url filtering
-                    if (pref.getBoolean(packageName + "_url", false))
-                    {
-                        UrlFiltering.removeWebViewAds(packageName, lpparam);
-                    }
-                }
+                if (!blockingInstalled.getAndSet(true))
+                    installBlocking((Application) param.thisObject, lpparam);
             }
         });
+    }
+
+    private void installBlocking(Application app, LoadPackageParam lpparam)
+    {
+        final String packageName = lpparam.packageName;
+
+        if (!isEnabled(pref, packageName))
+            return;
+
+        Util.log(packageName, "is enabled for XLR8 Guard");
+
+        // Api based blocking
+        ApiBlocking.handle(packageName, lpparam, app);
+        appSpecific(packageName, lpparam);
+
+        // Name based blocking
+        NameBlocking.nameBasedBlocking(packageName, lpparam);
+
+        // url filtering
+        if (pref.getBoolean(packageName + "_url", false))
+        {
+            UrlFiltering.removeWebViewAds(packageName, lpparam);
+        }
     }
 }

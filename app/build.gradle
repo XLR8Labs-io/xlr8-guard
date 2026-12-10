@@ -78,4 +78,8 @@ dependencies {
     implementation 'com.github.bumptech.glide:glide:4.9.0'
     annotationProcessor 'com.github.bumptech.glide:compiler:4.9.0'
     annotationProcessor 'androidx.annotation:annotation:1.1.0'
+
+    testImplementation 'junit:junit:4.13.2'
+    // compileOnly does not reach the unit test classpath; Main implements the Xposed interfaces
+    testImplementation 'de.robv.android.xposed:api:82'
 }

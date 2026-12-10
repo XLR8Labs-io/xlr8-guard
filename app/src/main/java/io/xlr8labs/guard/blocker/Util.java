@@ -8,6 +8,13 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 
 import de.robv.android.xposed.XC_MethodHook;
@@ -134,10 +141,59 @@ public final class Util
         notifyWorker.submit(task);
     }
 
+    /**
+     * Hooks every overload of {@code method} on {@code className}, including ones it inherits from the
+     * SDK's own superclasses (e.g. AdView#loadAd lives in BaseAdView). XposedBridge.hookAllMethods only
+     * sees declared methods and throws on the first abstract one, leaving the remaining overloads unhooked.
+     *
+     * @throws NoSuchMethodError if no overload exists, so callers do not report an SDK that is not there
+     */
     public static void hookAllMethods(String className, ClassLoader classLoader, String method, XC_MethodHook callBack)
     {
-        Class<?> clazz = XposedHelpers.findClass(className, classLoader);
+        List<Method> methods = findHookableMethods(XposedHelpers.findClass(className, classLoader), method);
 
-        XposedBridge.hookAllMethods(clazz, method, callBack);
+        if (methods.isEmpty())
+            throw new NoSuchMethodError(className + "#" + method);
+
+        for (Method hookable : methods)
+            XposedBridge.hookMethod(hookable, callBack);
+    }
+
+    static List<Method> findHookableMethods(Class<?> clazz, String method)
+    {
+        List<Method> methods = new ArrayList<>();
+        Set<String> signatures = new HashSet<>();
+
+        for (Class<?> current = clazz; current != null; current = current.getSuperclass())
+        {
+            // A hook on a platform superclass would fire for every instance in the app, not just ads
+            if (current != clazz && isPlatformClass(current))
+                break;
+
+            for (Method candidate : current.getDeclaredMethods())
+            {
+                if (!candidate.getName().equals(method)
+                        || Modifier.isAbstract(candidate.getModifiers())
+                        || candidate.isBridge())
+                    continue;
+
+                // A subclass override is found first and replaces the superclass method it hides
+                if (signatures.add(Arrays.toString(candidate.getParameterTypes())))
+                    methods.add(candidate);
+            }
+        }
+
+        return methods;
+    }
+
+    private static boolean isPlatformClass(Class<?> clazz)
+    {
+        // Android returns BootClassLoader, not null, for framework classes
+        if (clazz.getClassLoader() == Object.class.getClassLoader())
+            return true;
+
+        String name = clazz.getName();
+
+        return name.startsWith("androidx.") || name.startsWith("android.support.");
     }
 }

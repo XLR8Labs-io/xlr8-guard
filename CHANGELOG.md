@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Ads that load through a method the ad class inherits, such as Google AdMob banners, are now blocked. Before, one abstract method in an ad SDK could also stop every other block for that SDK from being set up.
+- Apps that skip part of the usual startup are now covered too; some were never blocked at all.
+- Google Ad Manager ads are now counted as Ad Manager rather than AdMob in blocking statistics, and KuAd and Waystorm, which are the same SDK, are counted once as Waystorm.
 - Cleaned apps no longer get permission to see every app on the device. They can see XLR8 Guard and nothing else, and turning XLR8 Guard on for an app no longer needs a reboot.
 - MinMinGuard is now XLR8 Guard, with its own app ID (`io.xlr8labs.guard`). It installs alongside MinMinGuard rather than over it, so per-app settings start fresh.
 - WebView ad filtering works again on LSPosed. The ad host list was never loaded there, so the option did nothing.

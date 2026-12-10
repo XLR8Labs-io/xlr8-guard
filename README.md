@@ -38,10 +38,10 @@ Blocked ads are collapsed together with any small parent container, so no empty 
 Requires JDK 21 and the Android SDK (platform 36).
 
 ```sh
-./gradlew assembleDebug
+./gradlew testDebugUnitTest assembleDebug
 ```
 
-The debug APK is written to `app/build/outputs/apk/debug/`. Every push and pull request is built by GitHub Actions, which uploads the APK as an artifact.
+The debug APK is written to `app/build/outputs/apk/debug/`. Every push and pull request is tested and built by GitHub Actions, which uploads the APK as an artifact.
 
 Release builds are signed only when these environment variables are set; otherwise the release APK is unsigned:
 
@@ -103,7 +103,9 @@ public class GoogleAdmob extends Blocker
 }
 ```
 
-Then register the new blocker in the `blockers` array in `Main`.
+Then register the new blocker in the `blockers` array in `Main`. Name blocking credits the first blocker whose prefix matches, so a blocker with a more specific prefix (`com.google.android.gms.ads.doubleclick`) must come before a broader one (`com.google.android.gms.ads`). `BlockerOrderTest` fails if it does not.
+
+`removeBanner` and `blockAdFunction` hook every overload of the method, including ones the class inherits from the SDK's own superclasses, so name the public ad class rather than its internal base class.
 
 ## Credits
 
@@ -113,6 +115,8 @@ XLR8 Guard builds on MinMinGuard and the work of its contributors:
 - [MSkjel](https://github.com/MSkjel)
 - [skyguy126](https://github.com/skyguy126)
 - [pyler](https://github.com/pylerSM)
+
+Several blocking fixes follow bugs first found in [MinMinGuard-next](https://github.com/Ilham311/MinMinGuard-next) by Ilham311.
 
 ## License
 

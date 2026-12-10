@@ -14,10 +14,8 @@ import io.xlr8labs.guard.Main;
 public final class ApiBlocking
 {
 
-    public static void handle(final String packageName, final XC_LoadPackage.LoadPackageParam lpparam, final XC_MethodHook.MethodHookParam param)
+    public static void handle(final String packageName, final XC_LoadPackage.LoadPackageParam lpparam, final Context context)
     {
-        Context context = (Context) (param.thisObject);
-
         for (Blocker blocker : Main.blockers)
         {
             try
@@ -102,7 +100,7 @@ public final class ApiBlocking
         {
             if (e instanceof NoSuchMethodError)
             {
-                Util.log(packageName, String.format("blockAdFunction: Method %s not found in %s.", adFunc, adFunc));
+                Util.log(packageName, String.format("blockAdFunction: Method %s not found in %s.", adFunc, adClass));
             }
 
             return false;
