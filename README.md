@@ -29,9 +29,9 @@ Blocked ads are collapsed together with any small parent container, so no empty 
 ## Installing
 
 1. Install the APK on a rooted device with LSPosed.
-2. Enable XLR8 Guard in LSPosed Manager. On Android 11 and newer, also add **System Framework** to its scope, so apps can report blocking statistics back to XLR8 Guard.
+2. Enable XLR8 Guard in LSPosed Manager. On Android 11 and newer, also add **System Framework** to its scope and reboot once. This lets the apps you clean see XLR8 Guard, and only XLR8 Guard, so they can report what was blocked.
 3. Add the apps you want cleaned to its scope, then pick them in XLR8 Guard (or use auto mode).
-4. Reboot after enabling an app on Android 11 and newer.
+4. Changes apply the next time each app starts.
 
 ## Building
 

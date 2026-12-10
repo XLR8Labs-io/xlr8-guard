@@ -5,7 +5,6 @@ import android.content.SharedPreferences;
 import android.os.Build;
 
 import java.io.File;
-import java.util.List;
 import java.util.concurrent.Executors;
 
 import de.robv.android.xposed.IXposedHookLoadPackage;
@@ -82,7 +81,7 @@ public class Main implements IXposedHookZygoteInit, IXposedHookLoadPackage
 {
     private static final String MY_PACKAGE_NAME = Main.class.getPackage().getName();
     public static Integer xposedVersionCode;
-    private SharedPreferences pref;
+    private XSharedPreferences pref;
 
     public static Blocker[] blockers = {
             /* Popular adnetwork */
@@ -94,7 +93,7 @@ public class Main implements IXposedHookZygoteInit, IXposedHookLoadPackage
             /* Custom Mod*/
     };
 
-    private static boolean isEnabled(SharedPreferences pref, String pkgName)
+    static boolean isEnabled(SharedPreferences pref, String pkgName)
     {
         String mode = pref.getString(Common.KEY_MODE, Common.VALUE_MODE_BLACKLIST);
 
@@ -161,55 +160,9 @@ public class Main implements IXposedHookZygoteInit, IXposedHookLoadPackage
                 XposedHelpers.findAndHookMethod("io.xlr8labs.guard.Common", lpparam.classLoader, "getPrefMode", XC_MethodReplacement.returnConstant(Context.MODE_WORLD_READABLE));
         }
 
-        /**
-         * https://developer.android.com/about/versions/11/privacy/package-visibility
-         * API30 adds new restrictions limiting apps from seeing our custom content provider at content://io.xlr8labs.guard/
-         * used to report back ad networks and removed ads.
-         *
-         * To get around this the target app needs:
-         * ...
-         *    <queries>
-         *        <package android:name="io.xlr8labs.guard" />
-         *    </queries>
-         * ...
-         * OR
-         * ...
-         *    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
-         * ...
-         * in its AndroidManifest.xml, this hack does tha latter.
-         *
-         * Note that this implies a) hooking System Framework in LSposed Manager and b) needs a reboot after enabling an app in XLR8 Guard
-         * because only android can access com.android.server.pm.permission.PermissionManagerService !!!
-         *
-         * The implementation is based on Mino260806's snippet (Thanks!)
-         * https://forum.xda-developers.com/t/xposed-for-devs-how-to-dynamically-declare-permissions-for-a-target-app-without-altering-its-manifest-and-changing-its-signature.4440379/post-86833435
-         *
-         * More:
-         * https://stackoverflow.com/questions/63563995/failed-to-find-content-provider-in-api-30
-         * https://github.com/Lawiusz/xposed_lockscreen_visualizer/blob/master/app/src/main/java/pl/lawiusz/lockscreenvisualizerxposed/PermGrant.java
-         */
-        if (Build.VERSION.SDK_INT > 29) {
-            if (lpparam.packageName.equals("android")) {
-                try {
-                    XposedBridge.hookAllMethods(XposedHelpers.findClass("com.android.server.pm.permission.PermissionManagerService", lpparam.classLoader), "restorePermissionState", new XC_MethodHook() {
-                        @Override
-                        protected void beforeHookedMethod(MethodHookParam param) throws Throwable {
-                            String pkgName = (String) XposedHelpers.getObjectField(param.args[0], "packageName");
-                            Util.log(MY_PACKAGE_NAME, "Package  " + pkgName + " is requesting permissions");
-                            if (isEnabled(pref, pkgName)) {
-                                List<String> permissions = (List<String>) XposedHelpers.getObjectField(param.args[0], "requestedPermissions");
-                                String query_all_perm = "android.permission.QUERY_ALL_PACKAGES";
-                                if (!permissions.contains(query_all_perm)) {
-                                    permissions.add(query_all_perm);
-                                    Util.log(MY_PACKAGE_NAME, "Added " + query_all_perm + " permission to " + pkgName);
-                                }
-                            }
-                        }
-                    });
-                } catch (Exception e) {
-                    Util.log(MY_PACKAGE_NAME, "PermissionManagerService -> " + e);
-                }
-            }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && lpparam.packageName.equals("android"))
+        {
+            ModuleVisibility.hook(lpparam.classLoader, pref);
         }
 
         /**
