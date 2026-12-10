@@ -1,11 +1,10 @@
 <resources>
-    <string name="app_name" translatable="false">MinMinGuard</string>
+    <string name="app_name" translatable="false">XLR8 Guard</string>
 
     <string name="action_search">Ara</string>
     <string name="action_settings">Ayarlar</string>
     <string name="action_tutorial">Öğretici</string>
     <string name="action_about">Hakkında / Yardım</string>
-    <string name="action_donate">Bağış yap</string>
 
     <string name="intro_auto_title">
         Otomatik Mod

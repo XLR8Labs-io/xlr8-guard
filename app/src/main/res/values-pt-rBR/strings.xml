@@ -4,7 +4,6 @@
     <string name="action_settings">Configurações</string>
     <string name="action_tutorial">Tutorial</string>
     <string name="action_about">Sobre / Ajuda</string>
-    <string name="action_donate">Doar</string>
     <string name="intro_auto_title">
         modo automático de bloquear os anúncios!
     </string>
@@ -29,7 +28,7 @@
         Mostrar Estatísticas no App
     </string>
     <string name="intro_app_detail_content">
-        Toque no nome do aplicativo para mostrar estatística do MinMinGuard de bloqueio para o aplicativo..
+        Toque no nome do aplicativo para mostrar estatística do XLR8 Guard de bloqueio para o aplicativo..
     </string>
     <string name="intro_url_filtering_title">
         Filtrar Url

@@ -1,0 +1,64 @@
+package io.xlr8labs.guard.blocker;
+
+import android.view.View;
+import android.view.ViewGroup;
+
+public class ViewBlocking
+{
+    public static void removeAdView(String packageName, View view)
+    {
+        Util.notifyRemoveAdView(view.getContext(), packageName, 1);
+        removeAdView(packageName, view, true, 51);
+    }
+
+    private static void removeAdView(final String packageName, final View view, final boolean first, final float heightLimit)
+    {
+        float adHeight = convertPixelsToDp(view, view.getHeight());
+
+        if (first || (adHeight > 0 && adHeight <= heightLimit))
+        {
+            ViewGroup.LayoutParams params = view.getLayoutParams();
+
+            if (params == null)
+                params = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0);
+            else
+                params.height = 0;
+
+            view.setLayoutParams(params);
+        }
+
+        // preventing view not ready situation
+        view.post(new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                float adHeight = convertPixelsToDp(view, view.getHeight());
+
+                if (first || (adHeight > 0 && adHeight <= heightLimit))
+                {
+                    ViewGroup.LayoutParams params = view.getLayoutParams();
+
+                    if (params == null)
+                        params = new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0);
+                    else
+                        params.height = 0;
+
+                    view.setLayoutParams(params);
+                }
+            }
+        });
+
+        if (view.getParent() != null && view.getParent() instanceof ViewGroup)
+        {
+            ViewGroup parent = (ViewGroup) view.getParent();
+
+            removeAdView(packageName, parent, false, heightLimit);
+        }
+    }
+
+    private static float convertPixelsToDp(View view, float px)
+    {
+        return px / (view.getResources().getDisplayMetrics().densityDpi / 160f);
+    }
+}

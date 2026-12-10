@@ -3,7 +3,6 @@
     <string name="action_settings">设置</string>
     <string name="action_tutorial">教学</string>
     <string name="action_about">关于/帮助</string>
-    <string name="action_donate">捐赠</string>
 
     <string name="intro_auto_title">
         自动模式下拦截所有广告！
@@ -27,7 +26,7 @@
         显示应用程序详情
     </string>
     <string name="intro_app_detail_content">
-        点击应用程序名称可以获取 MinMinGuard 的详细拦截信息
+        点击应用程序名称可以获取 XLR8 Guard 的详细拦截信息
     </string>
     <string name="intro_url_filtering_title">
         URL 过滤

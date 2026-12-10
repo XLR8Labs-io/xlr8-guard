@@ -19,14 +19,14 @@
             android:layout_toRightOf="@+id/detail_app_icon"
             android:layout_marginTop="5dp"
             android:layout_marginLeft="8dp"
-            tools:text="MinMinGuard"/>
+            tools:text="XLR8 Guard"/>
     <TextView
             android:id="@+id/detail_pkg_name"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@+id/detail_app_name"
             android:layout_alignLeft="@+id/detail_app_name"
-            tools:text="tw.fatminmin.xposed.minminguard"/>
+            tools:text="io.xlr8labs.guard"/>
 
     <TextView
             android:id="@+id/holder_networks"

@@ -28,7 +28,7 @@
                 android:layout_marginTop="4dp"
                 android:layout_marginLeft="8dp"
                 android:layout_marginBottom="1dp"
-                tools:text="MinMinGuard"/>
+                tools:text="XLR8 Guard"/>
 
         <TextView
                 android:id="@+id/txt_block_num"

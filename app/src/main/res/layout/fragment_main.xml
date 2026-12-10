@@ -2,7 +2,7 @@
                 xmlns:tools="http://schemas.android.com/tools"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                tools:context="tw.fatminmin.xposed.minminguard.ui.fragments.MainFragment">
+                tools:context="io.xlr8labs.guard.ui.fragments.MainFragment">
 
     <TextView
             android:id="@+id/txt_xposed_enable"
