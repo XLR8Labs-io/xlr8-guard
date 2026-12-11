@@ -50,6 +50,7 @@ import io.xlr8labs.guard.blocker.adnetwork.Hodo;
 import io.xlr8labs.guard.blocker.adnetwork.Inmobi;
 import io.xlr8labs.guard.blocker.adnetwork.Intowow;
 import io.xlr8labs.guard.blocker.adnetwork.Ironsource;
+import io.xlr8labs.guard.blocker.adnetwork.LevelPlay;
 import io.xlr8labs.guard.blocker.adnetwork.Madvertise;
 import io.xlr8labs.guard.blocker.adnetwork.MasAd;
 import io.xlr8labs.guard.blocker.adnetwork.MdotM;
@@ -88,7 +89,7 @@ public class Main implements IXposedHookZygoteInit, IXposedHookLoadPackage
             /* Popular adnetwork */
             new Ad2iction(), new Adbert(), new Adcolony(), new Adfurikun(), new AdMarvel(), new AppodealMRAID(), new GoogleAdmob(), new GoogleGmsDoubleClick(), new GoogleGms(), new Adtech(), new Amazon(), new Amobee(),
             new Aotter(), new AppBrain(), new Applovin(), new Appnext(), new Avocarrot(), new Bonzai(), new Chartboost(), new Clickforce(), new Domob(), new Facebook(),
-            new Freewheel(), new Flurry(), new Hodo(), new Inmobi(), new Intowow(), new Ironsource(), new mAdserve(), new Madvertise(),
+            new Freewheel(), new Flurry(), new Hodo(), new Inmobi(), new Intowow(), new Ironsource(), new LevelPlay(), new mAdserve(), new Madvertise(),
             new MasAd(), new MdotM(), new Millennial(), new Mobclix(), new MobFox(), new MoPub(), new Nend(), new Og(), new Onelouder(), new OpenX(), new SmartAdserver(), new SourcekitMRAID(),
             new Startapp(), new Tapfortap(), new TWMads(), new UnityAds(), new Vpadn(), new Vpon(), new Vungle(), new Waystorm(), new Yandex(),
             /* Custom Mod*/
