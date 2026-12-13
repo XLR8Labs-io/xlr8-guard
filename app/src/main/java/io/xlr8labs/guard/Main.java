@@ -74,6 +74,7 @@ import io.xlr8labs.guard.blocker.adnetwork.Vungle;
 import io.xlr8labs.guard.blocker.adnetwork.Waystorm;
 import io.xlr8labs.guard.blocker.adnetwork.Yandex;
 import io.xlr8labs.guard.blocker.adnetwork.mAdserve;
+import io.xlr8labs.guard.dns.AppDns;
 import io.xlr8labs.guard.blocker.custom_mod.NextMedia;
 import io.xlr8labs.guard.blocker.custom_mod.OneWeather;
 import io.xlr8labs.guard.blocker.custom_mod.Viafree;
@@ -147,6 +148,14 @@ public class Main implements IXposedHookZygoteInit, IXposedHookLoadPackage
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && lpparam.packageName.equals("android"))
         {
             ModuleVisibility.hook(lpparam.classLoader, pref);
+        }
+
+        // Installed here rather than with the other blocking, because content providers start before the
+        // Application and their SDKs already look up ad servers
+        if (lpparam.isFirstApplication && !lpparam.packageName.equals("android") && !lpparam.packageName.equals(MY_PACKAGE_NAME)
+                && Common.isBlockingEnabled(pref, lpparam.packageName))
+        {
+            AppDns.install(lpparam.packageName, pref.getString(Common.KEY_DNS_URL, ""));
         }
 
         // Instrumentation is the path every app takes; Application.onCreate is the fallback for apps that

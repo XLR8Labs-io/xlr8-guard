@@ -24,6 +24,8 @@ public class Common
     public final static String VALUE_MODE_WHITELIST = "whitelist";
     // Sites URL filtering never blocks, as hosts
     public final static String KEY_URL_EXCEPTIONS = "url_exceptions";
+    // DNS over HTTPS address for cleaned apps' lookups; empty when off
+    public final static String KEY_DNS_URL = "dns_url";
 
     // GuardProvider
     public final static String KEY_PKG_NAME = "PKG_NAME";

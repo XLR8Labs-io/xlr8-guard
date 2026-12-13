@@ -23,6 +23,7 @@ For every app it is enabled for (all apps, selected apps, or all apps except sel
 - **API blocking**: each class in `blocker/adnetwork` hooks one ad SDK's load/show calls and turns them into no-ops.
 - **Name blocking**: views whose class matches a known ad SDK are collapsed when they are added or inflated.
 - **URL filtering** (per app, opt-in): WebView loads matching the bundled ad host list are blocked.
+- **DNS** (opt-in, Settings): lookups the app makes through Java's `InetAddress`, which covers OkHttp, `HttpURLConnection` and most ad SDKs, go to a DNS over HTTPS provider (AdGuard, NextDNS or any https address) instead of the phone's DNS. Names the provider blocks fail to resolve. WebView and native code still use the phone's DNS, and if the provider can't be reached, lookups fall back to it.
 
 Blocked ads are collapsed together with any small parent container, so no empty space is left.
 

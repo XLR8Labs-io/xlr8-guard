@@ -58,6 +58,14 @@ public class SettingsDialogFragment extends DialogFragment
         getParentFragmentManager().setFragmentResultListener(UrlExceptionsDialogFragment.RESULT_SAVED, this,
                 (key, result) -> showUrlExceptionsCount(urlExceptionsSummary));
 
+        final TextView dnsSummary = view.findViewById(R.id.settings_dns_summary);
+        final SharedPreferences modPref = UrlExceptionsDialogFragment.modPref(requireContext());
+        dnsSummary.setText(DnsDialogFragment.summary(requireContext(), modPref));
+        view.findViewById(R.id.settings_dns).setOnClickListener(v ->
+                DnsDialogFragment.newInstance().show(getParentFragmentManager(), "dns"));
+        getParentFragmentManager().setFragmentResultListener(DnsDialogFragment.RESULT_SAVED, this,
+                (key, result) -> dnsSummary.setText(DnsDialogFragment.summary(requireContext(), modPref)));
+
         return new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.action_settings)
                 .setView(view)

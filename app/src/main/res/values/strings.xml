@@ -46,4 +46,16 @@
     </plurals>
     <string name="url_exceptions_hint">example.com</string>
     <string name="url_exceptions_helper">One site per line. URL filtering never blocks pages from these sites, or anything they serve. Apps pick up changes when they restart.</string>
+
+    <string name="settings_dns">DNS for cleaned apps</string>
+    <string name="dns_off">Off</string>
+    <string name="dns_adguard" translatable="false">AdGuard</string>
+    <string name="dns_nextdns" translatable="false">NextDNS</string>
+    <string name="dns_custom">Other DNS over HTTPS</string>
+    <string name="dns_nextdns_summary">NextDNS, %s</string>
+    <string name="dns_nextdns_hint">Configuration ID</string>
+    <string name="dns_custom_hint" translatable="false">https://dns.example.com/dns-query</string>
+    <string name="dns_nextdns_invalid">Use the ID from your NextDNS setup page, such as abc123</string>
+    <string name="dns_custom_invalid">Enter an address starting with https://</string>
+    <string name="dns_explanation">Cleaned apps look up addresses with this provider instead of the phone\'s DNS. Web pages and game engines inside them still use the phone\'s DNS. Apps pick up changes when they restart.</string>
 </resources>
