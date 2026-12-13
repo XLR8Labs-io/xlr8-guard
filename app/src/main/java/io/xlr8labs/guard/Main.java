@@ -5,6 +5,7 @@ import android.content.Context;
 import android.os.Build;
 
 import java.io.File;
+import java.util.Collections;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -193,7 +194,7 @@ public class Main implements IXposedHookZygoteInit, IXposedHookLoadPackage
         // url filtering
         if (pref.getBoolean(packageName + "_url", false))
         {
-            UrlFiltering.removeWebViewAds(packageName, lpparam);
+            UrlFiltering.removeWebViewAds(packageName, lpparam, pref.getStringSet(Common.KEY_URL_EXCEPTIONS, Collections.<String>emptySet()));
         }
     }
 }

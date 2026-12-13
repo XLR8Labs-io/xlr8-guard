@@ -2,12 +2,13 @@
 
 ## Unreleased
 
+- URL filtering can now leave sites alone. List them under Settings, URL filtering exceptions: pages from those sites are never blocked or treated as ads. Use it when filtering breaks a site, such as road.com, whose name contains the ad address ad.com.
 - XLR8 Guard has its own icon: a shield with a lightning bolt, in our green. It also follows Android 13's themed icons.
 - XLR8 Guard has a new look built on Material 3. It follows the phone's light or dark setting, or you can pick one under Settings.
 - One menu now chooses where ads are blocked: all apps, selected apps, or all apps except selected ones. Every switch means "block ads in this app", in every mode.
 - Tapping an app opens its details, with a Restart app button. Restarting an app used to need a tap on its icon, which nothing explained.
 - The welcome screens are gone; they showed screenshots of the old app. So are two settings that did nothing: crash reports, which were removed earlier, and debug info.
-- XLR8 Guard now needs Android 6.0 or newer; LSPosed itself needs 8.1. Its libraries are current again, and the welcome screens look the same as before.
+- XLR8 Guard now needs Android 6.0 or newer; LSPosed itself needs 8.1. Its libraries are current again.
 - An app's ad networks are now all listed. A network whose name starts like another one's, such as AdMob after Ad Manager, was left out before.
 - Each blocked ad is now counted once. Before, the count also went up every time an app retried a blocked ad or checked whether one was ready, so a game left open could climb by hundreds.
 - Full-screen ads from current Google AdMob and Ad Manager (interstitial, rewarded, rewarded interstitial and app-open) are now blocked; before, only banners were. AppLovin MAX app-open ads are now blocked too, and MAX banners collapse instead of leaving a blank strip.

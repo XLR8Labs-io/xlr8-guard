@@ -33,7 +33,7 @@ public final class UrlFiltering
         throw new InstantiationException("This class is not for instantiation");
     }
 
-    public static void removeWebViewAds(final String packageName, LoadPackageParam lpparam)
+    public static void removeWebViewAds(final String packageName, LoadPackageParam lpparam, Set<String> exceptions)
     {
         final Set<String> patterns = loadPatterns(packageName);
 
@@ -42,6 +42,8 @@ public final class UrlFiltering
             Util.log(packageName, "No ad url patterns loaded, url filtering disabled");
             return;
         }
+
+        final AdUrlMatcher matcher = new AdUrlMatcher(patterns, exceptions);
 
         try
         {
@@ -53,7 +55,7 @@ public final class UrlFiltering
                 protected void beforeHookedMethod(MethodHookParam param)
                 {
                     String url = (String) param.args[0];
-                    urlFiltering(url, "", param, packageName, patterns);
+                    urlFiltering(url, "", param, packageName, matcher);
                 }
             });
 
@@ -63,7 +65,7 @@ public final class UrlFiltering
                 protected void beforeHookedMethod(MethodHookParam param)
                 {
                     String data = (String) param.args[0];
-                    urlFiltering("", data, param, packageName, patterns);
+                    urlFiltering("", data, param, packageName, matcher);
                 }
             });
 
@@ -74,7 +76,7 @@ public final class UrlFiltering
                 {
                     String url = (String) param.args[0];
                     String data = (String) param.args[1];
-                    urlFiltering(url, data, param, packageName, patterns);
+                    urlFiltering(url, data, param, packageName, matcher);
                 }
             });
         }
@@ -124,64 +126,32 @@ public final class UrlFiltering
         return patterns;
     }
 
-    private static boolean urlFiltering(String url, String data, MethodHookParam param, String packageName, Set<String> patterns)
+    private static void urlFiltering(String url, String data, MethodHookParam param, String packageName, AdUrlMatcher matcher)
     {
+        String adPattern = matcher.findAdPattern(decode(url), decode(data));
 
-        Util.log(packageName, "Url filtering");
+        if (adPattern == null)
+            return;
 
-        if (url == null)
-            url = "";
+        Util.log(packageName, "Detect " + packageName + " load from " + adPattern);
 
-        if (data == null)
-            data = "";
+        ViewBlocking.removeAdView(packageName, (View) param.thisObject);
+        param.setResult(new Object());
+    }
 
-        try
-        {
-            url = URLDecoder.decode(url, "UTF-8");
-        }
-        catch (UnsupportedEncodingException e)
-        {
-            e.printStackTrace();
-        }
-
-        Util.log(packageName, packageName + " url:\n" + url);
-
-        for (String adUrl : patterns)
-        {
-            if (url.contains(adUrl))
-            {
-                Util.log(packageName, "Detect " + packageName + " load url from " + adUrl);
-
-                ViewBlocking.removeAdView(packageName, (View) param.thisObject);
-                param.setResult(new Object());
-
-                return true;
-            }
-        }
-
-        Util.log(packageName, packageName + " data:\n" + data);
+    private static String decode(String text)
+    {
+        if (text == null)
+            return "";
 
         try
         {
-            data = URLDecoder.decode(data, "UTF-8");
+            return URLDecoder.decode(text, "UTF-8");
         }
-        catch (Exception e)
+        catch (UnsupportedEncodingException | IllegalArgumentException e)
         {
-            e.printStackTrace();
+            // Malformed escapes: match against the text as it is
+            return text;
         }
-
-        for (String adUrl : patterns)
-        {
-            if (data.contains(adUrl))
-            {
-                Util.log(packageName, "Detect " + packageName + " load data from " + adUrl);
-                ViewBlocking.removeAdView(packageName, (View) param.thisObject);
-                param.setResult(new Object());
-
-                return true;
-            }
-        }
-
-        return false;
     }
 }

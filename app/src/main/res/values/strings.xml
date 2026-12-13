@@ -25,7 +25,7 @@
     <string name="msg_not_detected">None yet</string>
     <string name="details_ads_blocked">Ads blocked</string>
     <string name="option_enable_url_filter">URL filtering</string>
-    <string name="details_url_filter_hint">Also blocks ad addresses that load in web pages. Some apps may stop working.</string>
+    <string name="details_url_filter_hint">Also blocks ad addresses that load in web pages. Some apps may stop working; if a site breaks, add it to URL filtering exceptions in Settings.</string>
     <string name="details_restart">Restart app</string>
     <string name="msg_app_launch_fail">This app can\'t be opened</string>
 
@@ -35,4 +35,15 @@
     <string name="settings_theme_dark">Dark</string>
     <string name="msg_show_system_apps">Show system apps</string>
     <string name="btn_done">Done</string>
+    <string name="btn_save">Save</string>
+    <string name="btn_cancel">Cancel</string>
+
+    <string name="settings_url_exceptions">URL filtering exceptions</string>
+    <string name="url_exceptions_none">None</string>
+    <plurals name="url_exceptions_count">
+        <item quantity="one">%d site</item>
+        <item quantity="other">%d sites</item>
+    </plurals>
+    <string name="url_exceptions_hint">example.com</string>
+    <string name="url_exceptions_helper">One site per line. URL filtering never blocks pages from these sites, or anything they serve. Apps pick up changes when they restart.</string>
 </resources>

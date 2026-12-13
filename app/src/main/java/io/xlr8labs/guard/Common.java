@@ -22,6 +22,8 @@ public class Common
     public final static String VALUE_MODE_AUTO = "auto";
     public final static String VALUE_MODE_BLACKLIST = "blacklist";
     public final static String VALUE_MODE_WHITELIST = "whitelist";
+    // Sites URL filtering never blocks, as hosts
+    public final static String KEY_URL_EXCEPTIONS = "url_exceptions";
 
     // GuardProvider
     public final static String KEY_PKG_NAME = "PKG_NAME";

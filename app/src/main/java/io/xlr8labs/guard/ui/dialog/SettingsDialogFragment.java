@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.RadioGroup;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -50,11 +51,25 @@ public class SettingsDialogFragment extends DialogFragment
             ((MainActivity) requireActivity()).loadApps();
         });
 
+        final TextView urlExceptionsSummary = view.findViewById(R.id.settings_url_exceptions_summary);
+        showUrlExceptionsCount(urlExceptionsSummary);
+        view.findViewById(R.id.settings_url_exceptions).setOnClickListener(v ->
+                UrlExceptionsDialogFragment.newInstance().show(getParentFragmentManager(), "url_exceptions"));
+        getParentFragmentManager().setFragmentResultListener(UrlExceptionsDialogFragment.RESULT_SAVED, this,
+                (key, result) -> showUrlExceptionsCount(urlExceptionsSummary));
+
         return new MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.action_settings)
                 .setView(view)
                 .setPositiveButton(R.string.btn_done, null)
                 .create();
+    }
+
+    private void showUrlExceptionsCount(TextView summary)
+    {
+        int count = UrlExceptionsDialogFragment.read(UrlExceptionsDialogFragment.modPref(requireContext())).size();
+
+        summary.setText(count == 0 ? getString(R.string.url_exceptions_none) : getResources().getQuantityString(R.plurals.url_exceptions_count, count, count));
     }
 
     private static int themeButton(String theme)
