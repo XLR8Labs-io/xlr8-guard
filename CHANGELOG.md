@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Full-screen ads from current Google AdMob and Ad Manager (interstitial, rewarded, rewarded interstitial and app-open) are now blocked; before, only banners were. AppLovin MAX app-open ads are now blocked too, and MAX banners collapse instead of leaving a blank strip.
+- Apps using AdMob or AppLovin MAX are now told no ad was available when one is blocked, like LevelPlay, Unity Ads and Vungle apps.
 - When XLR8 Guard blocks a LevelPlay, Unity Ads or Vungle ad, the app is now told no ad was available. Buttons that offer a reward for watching an ad stop waiting instead of spinning.
 - Apps and games that get their ads through ironSource LevelPlay, or show them with current Unity Ads or Vungle, no longer show those ads. Before, these SDKs were not blocked at all. Tested on a game using LevelPlay with Unity Ads 4.22 and Vungle 7.8.
 - Ads that load through a method the ad class inherits, such as Google AdMob banners, are now blocked. Before, one abstract method in an ad SDK could also stop every other block for that SDK from being set up.

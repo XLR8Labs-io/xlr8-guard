@@ -11,6 +11,9 @@ public class GoogleGmsDoubleClick extends Blocker
 
     private static final String INTER_ADS = "com.google.android.gms.ads.doubleclick.PublisherInterstitialAd";
 
+    // SDK 20 renamed the DoubleClick classes to Ad Manager; its banner is handled with AdView in GoogleGms
+    private static final String AD_MANAGER_INTERSTITIAL = "com.google.android.gms.ads.admanager.AdManagerInterstitialAd";
+
     public boolean handleLoadPackage(final String packageName, LoadPackageParam lpparam)
     {
         boolean result = false;
@@ -19,6 +22,8 @@ public class GoogleGmsDoubleClick extends Blocker
 
         result |= ApiBlocking.blockAdFunction(packageName, INTER_ADS, "loadAd", lpparam);
         result |= ApiBlocking.blockAdFunction(packageName, INTER_ADS, "show", lpparam);
+
+        result |= ApiBlocking.blockAdLoad(packageName, AD_MANAGER_INTERSTITIAL, "load", GoogleGms.NO_FILL, lpparam);
 
         return result;
     }
