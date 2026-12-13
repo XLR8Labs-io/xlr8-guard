@@ -29,10 +29,16 @@ Blocked ads are collapsed together with any small parent container, so no empty 
 
 ## Installing
 
-1. Install the APK from [Releases](https://github.com/XLR8Labs-io/xlr8-guard/releases) on a rooted device with LSPosed.
+1. Install the APK from [Releases](https://github.com/XLR8Labs-io/xlr8-guard/releases) on a rooted device with LSPosed. Google Play Protect may warn that it doesn't recognise the app; you can choose to install it anyway. A debug build or another build of XLR8 Guard must be uninstalled first, because Android only installs updates signed with the same key.
 2. Enable XLR8 Guard in LSPosed Manager. On Android 11 and newer, also add **System Framework** to its scope and reboot once. This lets the apps you clean see XLR8 Guard, and only XLR8 Guard, so they can report what was blocked.
 3. Add the apps you want cleaned to its scope, then switch them on in XLR8 Guard, or set **Block ads in** to **All apps**.
 4. Changes apply the next time each app starts.
+
+Release APKs are signed with this certificate (SHA-256), which `apksigner verify --print-certs` shows:
+
+```
+b987871ff8d43e48da603c545bb17c49f3f6a50fc5b5cafdd890e44f93e17c39
+```
 
 ## Building
 
@@ -61,6 +67,8 @@ Signed APKs are published on the [Releases](https://github.com/XLR8Labs-io/xlr8-
 2. Commit, then push a tag named after the version, such as `v3.0.0`.
 
 The Release workflow checks that the tag matches `versionName`, builds and signs the APK, and publishes it with that version's changelog section. The signing key and its password are kept by the founders outside the repository, and in the repository secrets `RELEASE_KEYSTORE_BASE64`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`. Every release must be signed with this key: Android refuses an update signed with a different one.
+
+XLR8 Guard is also in the [LSPosed module repository](https://github.com/Xposed-Modules-Repo/io.xlr8labs.guard), which LSPosed Manager and [modules.lsposed.org](https://modules.lsposed.org) read from. Publish every release there too, by hand for now: create a release tagged `<versionCode>-<versionName>` (for 3.0.0, `72-3.0.0`), titled with the version name, with the changelog section as its text and the signed APK attached. Their bot only picks up a release that has the APK attached when it is created, so don't add the APK afterwards. The repository's description and website can only be changed in the browser.
 
 Every push also builds a debug APK; download it from the `app-debug` artifact of the Build workflow run.
 
