@@ -37,7 +37,7 @@
                 android:value="2.0*"/>
         <meta-data
                 android:name="xposeddescription"
-                android:value="Ads blocker"/>
+                android:value="Removes ads, and the space they leave, from the apps you choose"/>
         <meta-data
                 android:name="xposedsharedprefs"
                 android:value="true"/>

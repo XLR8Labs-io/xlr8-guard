@@ -1,6 +1,8 @@
 # Changelog
 
-## Unreleased
+## 3.0.0
+
+The first release of XLR8 Guard.
 
 - Cleaned apps can look up addresses with AdGuard, NextDNS or another DNS over HTTPS provider instead of the phone's DNS. Choose one under Settings, DNS for cleaned apps. It covers lookups made by the app's own code, which include most ad SDKs. Web pages and game engines inside the app still use the phone's DNS. If the provider can't be reached, the app keeps working on the phone's DNS.
 - URL filtering can now leave sites alone. List them under Settings, URL filtering exceptions: pages from those sites are never blocked or treated as ads. Use it when filtering breaks a site, such as road.com, whose name contains the ad address ad.com.

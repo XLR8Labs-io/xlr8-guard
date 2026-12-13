@@ -29,7 +29,7 @@ Blocked ads are collapsed together with any small parent container, so no empty 
 
 ## Installing
 
-1. Install the APK on a rooted device with LSPosed.
+1. Install the APK from [Releases](https://github.com/XLR8Labs-io/xlr8-guard/releases) on a rooted device with LSPosed.
 2. Enable XLR8 Guard in LSPosed Manager. On Android 11 and newer, also add **System Framework** to its scope and reboot once. This lets the apps you clean see XLR8 Guard, and only XLR8 Guard, so they can report what was blocked.
 3. Add the apps you want cleaned to its scope, then switch them on in XLR8 Guard, or set **Block ads in** to **All apps**.
 4. Changes apply the next time each app starts.
@@ -55,7 +55,14 @@ Release builds are signed only when these environment variables are set; otherwi
 
 ## Releases
 
-There is no published release yet. Every push builds a debug APK on GitHub Actions; download it from the `app-debug` artifact of the workflow run.
+Signed APKs are published on the [Releases](https://github.com/XLR8Labs-io/xlr8-guard/releases) page. To make a release:
+
+1. In `app/build.gradle`, set `versionName` and raise `versionCode`. In `CHANGELOG.md`, add a heading for the new version above its changes.
+2. Commit, then push a tag named after the version, such as `v3.0.0`.
+
+The Release workflow checks that the tag matches `versionName`, builds and signs the APK, and publishes it with that version's changelog section. The signing key and its password are kept by the founders outside the repository, and in the repository secrets `RELEASE_KEYSTORE_BASE64`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`. Every release must be signed with this key: Android refuses an update signed with a different one.
+
+Every push also builds a debug APK; download it from the `app-debug` artifact of the Build workflow run.
 
 ## Adding a new ad network
 
