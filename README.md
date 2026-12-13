@@ -8,6 +8,9 @@ It is for people with a rooted Android device running LSPosed who want ads gone 
 
 XLR8 Guard is a fork of [MinMinGuard](https://github.com/chiehmin/MinMinGuard) by FatMinMin and contributors.
 
+**Download:** [latest release](https://github.com/XLR8Labs-io/xlr8-guard/releases/latest). Needs a rooted phone running LSPosed (Android 8.1 or newer).
+
+- [Features](#features)
 - [How it works](#how-it-works)
 - [Installing](#installing)
 - [Building](#building)
@@ -15,6 +18,16 @@ XLR8 Guard is a fork of [MinMinGuard](https://github.com/chiehmin/MinMinGuard) b
 - [Adding a new ad network](#adding-a-new-ad-network)
 - [Credits](#credits)
 - [License](#license)
+
+## Features
+
+- Blocks ads from current ad SDKs (ironSource LevelPlay, Unity Ads, Vungle, Google AdMob and Ad Manager, AppLovin MAX) and many older networks. The app is told no ad was available, so it doesn't sit waiting for one.
+- Closes up the space a removed ad leaves.
+- Cleans all apps, only the apps you choose, or all apps except the ones you choose.
+- Shows which ad networks each app uses and how many ads were blocked.
+- Optional URL filtering for ads in an app's web pages, with exceptions for sites it breaks.
+- Optional DNS over HTTPS for the apps it cleans: AdGuard, NextDNS or any https address.
+- Light, dark or system theme.
 
 ## How it works
 
