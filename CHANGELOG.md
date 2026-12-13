@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- XLR8 Guard now needs Android 6.0 or newer; LSPosed itself needs 8.1. Its libraries are current again, and the welcome screens look the same as before.
+- An app's ad networks are now all listed. A network whose name starts like another one's, such as AdMob after Ad Manager, was left out before.
 - Each blocked ad is now counted once. Before, the count also went up every time an app retried a blocked ad or checked whether one was ready, so a game left open could climb by hundreds.
 - Full-screen ads from current Google AdMob and Ad Manager (interstitial, rewarded, rewarded interstitial and app-open) are now blocked; before, only banners were. AppLovin MAX app-open ads are now blocked too, and MAX banners collapse instead of leaving a blank strip.
 - Apps using AdMob or AppLovin MAX are now told no ad was available when one is blocked, like LevelPlay, Unity Ads and Vungle apps.

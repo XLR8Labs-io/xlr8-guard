@@ -17,7 +17,7 @@ import android.widget.Switch;
 import android.widget.TextView;
 import io.xlr8labs.guard.Common;
 import io.xlr8labs.guard.R;
-import io.xlr8labs.guard.orm.AppData;
+import io.xlr8labs.guard.stats.AppStats;
 
 /**
  * Created by fatminmin on 2015/10/25.
@@ -39,15 +39,15 @@ public class AppDetailDialogFragment extends DialogFragment
 
     private SharedPreferences mPref;
 
-    public static AppDetailDialogFragment newInstance(String appName, String pkgName, AppData appData)
+    public static AppDetailDialogFragment newInstance(String appName, String pkgName, AppStats appStats)
     {
         Bundle args = new Bundle();
         args.putString("appName", appName);
         args.putString("pkgName", pkgName);
-        if (appData != null)
+        if (appStats != null)
         {
-            args.putString("adNetworks", appData.getAdNetworks());
-            args.putInt("blockNum", appData.getBlockNum());
+            args.putString("adNetworks", appStats.getAdNetworks());
+            args.putInt("blockNum", appStats.getBlockedAds());
         }
 
         AppDetailDialogFragment fragment = new AppDetailDialogFragment();

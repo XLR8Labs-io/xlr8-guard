@@ -6,6 +6,9 @@
     <string name="action_tutorial">Tutorial</string>
     <string name="action_about">About / Help</string>
 
+    <string name="intro_skip">Skip</string>
+    <string name="intro_next">Next</string>
+    <string name="intro_done">Done</string>
     <string name="intro_auto_title">
         Auto Mode
     </string>

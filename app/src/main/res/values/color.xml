@@ -13,4 +13,7 @@
     <color name="orange">#FF9D2F</color>
     <color name="red">#FF432F</color>
 
+    <!-- intro -->
+    <color name="intro_background">#4CAE50</color>
+
 </resources>

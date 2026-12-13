@@ -13,6 +13,7 @@ import android.os.Bundle;
 import android.view.Menu;
 import android.view.MenuItem;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
@@ -135,6 +136,19 @@ public class MainActivity extends AppCompatActivity
         mNavigationView.setNavigationItemSelectedListener(mNavListener);
 
         mDrawerLayout = findViewById(R.id.drawer_layout);
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true)
+        {
+            @Override
+            public void handleOnBackPressed()
+            {
+                if (mDrawerLayout.isDrawerOpen(GravityCompat.START))
+                    mDrawerLayout.closeDrawer(GravityCompat.START);
+                else if (mDrawerLayout.isDrawerOpen(GravityCompat.END))
+                    mDrawerLayout.closeDrawer(GravityCompat.END);
+                else
+                    moveTaskToBack(true);
+            }
+        });
         mToggle = new ActionBarDrawerToggle(this, mDrawerLayout, R.string.app_name, R.string.app_name);
         mDrawerLayout.addDrawerListener(mToggle);
         mToggle.syncState();
@@ -214,23 +228,6 @@ public class MainActivity extends AppCompatActivity
     {
         refresh(false);
         super.onResume();
-    }
-
-    @Override
-    public void onBackPressed()
-    {
-        if (mDrawerLayout.isDrawerOpen(GravityCompat.START))
-        {
-            mDrawerLayout.closeDrawer(GravityCompat.START);
-            return;
-        }
-        else if (mDrawerLayout.isDrawerOpen(GravityCompat.END))
-        {
-            mDrawerLayout.closeDrawer(GravityCompat.END);
-            return;
-        }
-
-        moveTaskToBack(true);
     }
 
     @Override

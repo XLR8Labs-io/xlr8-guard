@@ -13,9 +13,7 @@ dependencyResolutionManagement {
         mavenCentral()
         // The Xposed API is not on Maven Central
         maven { url = 'https://api.xposed.info/' }
-        // AppIntro is only published on JitPack
-        maven { url = 'https://jitpack.io' }
     }
 }
 
-include ':app', ':generator'
+include ':app'

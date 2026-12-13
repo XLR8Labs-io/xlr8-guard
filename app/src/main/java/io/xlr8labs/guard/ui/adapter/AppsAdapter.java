@@ -2,7 +2,6 @@ package io.xlr8labs.guard.ui.adapter;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.database.sqlite.SQLiteDatabase;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,15 +16,12 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 import io.xlr8labs.guard.Common;
 import io.xlr8labs.guard.R;
-import io.xlr8labs.guard.orm.AppData;
-import io.xlr8labs.guard.orm.AppDataDao;
-import io.xlr8labs.guard.orm.DaoMaster;
-import io.xlr8labs.guard.orm.DaoSession;
+import io.xlr8labs.guard.stats.AppStats;
+import io.xlr8labs.guard.stats.StatsDatabase;
 import io.xlr8labs.guard.ui.UIUtils;
 import io.xlr8labs.guard.ui.dialog.AppDetailDialogFragment;
 import io.xlr8labs.guard.ui.fragments.MainFragment;
@@ -39,13 +35,8 @@ public class AppsAdapter extends RecyclerView.Adapter<AppsAdapter.ViewHolder>
 
     private final Context mContext;
     private final SharedPreferences mPref;
-    private final DaoMaster.DevOpenHelper helper;
-    private final SQLiteDatabase db;
-    private final DaoMaster daoMaster;
-    private final DaoSession daoSession;
-    private final AppDataDao appDataDao;
     private ArrayList<AppDetails> appList;
-    private Map<String, AppData> mAppDataMap; // retrieved AppData from sqlite
+    private Map<String, AppStats> mAppStats;
     private MainFragment.FragmentMode mMode;
 
     public AppsAdapter(Context context, ArrayList<AppDetails> list, MainFragment.FragmentMode mode)
@@ -59,38 +50,16 @@ public class AppsAdapter extends RecyclerView.Adapter<AppsAdapter.ViewHolder>
 
         mPref = ctx.getSharedPreferences(Common.MOD_PREFS, Common.getPrefMode());
 
-        helper = new DaoMaster.DevOpenHelper(context, "mmg", null);
-        db = helper.getWritableDatabase();
-        daoMaster = new DaoMaster(db);
-        daoSession = daoMaster.newSession();
-        appDataDao = daoSession.getAppDataDao();
-
         mMode = mode;
 
-        mAppDataMap = new HashMap<>();
+        mAppStats = new HashMap<>();
     }
 
     public void setAppList(ArrayList<AppDetails> list)
     {
         appList = list;
 
-        /* update appdata map */
-        mAppDataMap.clear();
-        for (AppDetails info : appList)
-        {
-            final String pkgName = info.getPackageName();
-            AppData appData = null;
-
-            List<AppData> results = appDataDao.queryBuilder().where(AppDataDao.Properties.PkgName.eq(pkgName)).list();
-
-            if (results.size() == 1)
-            {
-                appData = results.get(0);
-                appDataDao.refresh(appData);
-            }
-
-            mAppDataMap.put(pkgName, appData);
-        }
+        mAppStats = StatsDatabase.get(mContext).readAll();
     }
 
     @Override
@@ -126,10 +95,10 @@ public class AppsAdapter extends RecyclerView.Adapter<AppsAdapter.ViewHolder>
 
         final AppDetails currentAppDetails = appList.get(position);
 
-        final AppData appData = mAppDataMap.get(currentAppDetails.getPackageName());
-        if (appData != null && appData.getBlockNum() != 0)
+        final AppStats appStats = mAppStats.get(currentAppDetails.getPackageName());
+        if (appStats != null && appStats.getBlockedAds() != 0)
         {
-            holder.txtBlockNum.setText(mContext.getString(R.string.msg_block_num, appData.getBlockNum()));
+            holder.txtBlockNum.setText(mContext.getString(R.string.msg_block_num, appStats.getBlockedAds()));
         }
         else
         {
@@ -164,7 +133,7 @@ public class AppsAdapter extends RecyclerView.Adapter<AppsAdapter.ViewHolder>
             @Override
             public void onClick(View v)
             {
-                DialogFragment dialog = AppDetailDialogFragment.newInstance(currentAppDetails.getName(), currentAppDetails.getPackageName(), appData);
+                DialogFragment dialog = AppDetailDialogFragment.newInstance(currentAppDetails.getName(), currentAppDetails.getPackageName(), appStats);
                 AppCompatActivity activity = (AppCompatActivity) mContext;
                 dialog.show(activity.getSupportFragmentManager(), "dialog");
             }

@@ -4,7 +4,7 @@ plugins {
 
 android {
     namespace = 'io.xlr8labs.guard'
-    compileSdk = 36
+    compileSdk = 37
 
     signingConfigs {
         // Release key comes from the environment; without RELEASE_STORE_FILE the release APK is unsigned.
@@ -26,7 +26,7 @@ android {
 
     defaultConfig {
         applicationId = "io.xlr8labs.guard"
-        minSdk = 14
+        minSdk = 23
         // Kept at 29 on purpose: raising it changes runtime behaviour
         // (package visibility, exported components, prefs modes).
         targetSdk = 29
@@ -66,18 +66,16 @@ dependencies {
     compileOnly 'de.robv.android.xposed:api:82'
     compileOnly 'de.robv.android.xposed:api:82:sources'
     implementation fileTree(include: ['*.jar'], dir: 'libs')
-    implementation 'androidx.appcompat:appcompat:1.1.0'
-    implementation 'androidx.legacy:legacy-support-v4:1.0.0'
+    implementation 'androidx.appcompat:appcompat:1.8.0'
     implementation 'androidx.cardview:cardview:1.0.0'
-    implementation 'androidx.recyclerview:recyclerview:1.0.0'
-    implementation 'com.google.android.material:material:1.0.0'
-    implementation 'com.github.apl-devs:appintro:v4.2.3'
-    implementation 'de.greenrobot:greendao:2.0.0'
+    implementation 'androidx.drawerlayout:drawerlayout:1.2.0'
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.2.0'
+    implementation 'androidx.viewpager:viewpager:1.1.0'
+    implementation 'com.google.android.material:material:1.14.0'
 
-    // Glide
-    implementation 'com.github.bumptech.glide:glide:4.9.0'
-    annotationProcessor 'com.github.bumptech.glide:compiler:4.9.0'
-    annotationProcessor 'androidx.annotation:annotation:1.1.0'
+    implementation 'com.github.bumptech.glide:glide:5.0.10'
+    annotationProcessor 'com.github.bumptech.glide:compiler:5.0.10'
 
     testImplementation 'junit:junit:4.13.2'
     // compileOnly does not reach the unit test classpath; Main implements the Xposed interfaces
