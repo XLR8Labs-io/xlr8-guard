@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 6 and 7, which have no adaptive icons -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+        android:width="48dp"
+        android:height="48dp"
+        android:viewportWidth="108"
+        android:viewportHeight="108">
+    <path
+            android:fillColor="@color/ic_launcher_background"
+            android:pathData="M54,4a50,50 0,1 1,0 100a50,50 0,1 1,0 -100z"/>
+    <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M54,30 L76,37.5 L76,54 C76,66.5 67,75.5 54,80 C41,75.5 32,66.5 32,54 L32,37.5 Z M58.5,39 L45,58.5 L53,58.5 L50,72 L63.5,51.5 L55.5,51.5 Z"/>
+</vector>

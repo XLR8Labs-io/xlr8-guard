@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- XLR8 Guard has its own icon: a shield with a lightning bolt, in our green. It also follows Android 13's themed icons.
 - XLR8 Guard now needs Android 6.0 or newer; LSPosed itself needs 8.1. Its libraries are current again, and the welcome screens look the same as before.
 - An app's ad networks are now all listed. A network whose name starts like another one's, such as AdMob after Ad Manager, was left out before.
 - Each blocked ad is now counted once. Before, the count also went up every time an app retried a blocked ad or checked whether one was ready, so a game left open could climb by hundreds.
