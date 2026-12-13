@@ -18,7 +18,7 @@ XLR8 Guard is a fork of [MinMinGuard](https://github.com/chiehmin/MinMinGuard) b
 
 ## How it works
 
-For every app it is enabled for (auto, blacklist or whitelist mode), XLR8 Guard hooks `Application.onCreate` and applies:
+For every app it is enabled for (all apps, selected apps, or all apps except selected ones), XLR8 Guard hooks app startup and applies:
 
 - **API blocking**: each class in `blocker/adnetwork` hooks one ad SDK's load/show calls and turns them into no-ops.
 - **Name blocking**: views whose class matches a known ad SDK are collapsed when they are added or inflated.
@@ -30,7 +30,7 @@ Blocked ads are collapsed together with any small parent container, so no empty 
 
 1. Install the APK on a rooted device with LSPosed.
 2. Enable XLR8 Guard in LSPosed Manager. On Android 11 and newer, also add **System Framework** to its scope and reboot once. This lets the apps you clean see XLR8 Guard, and only XLR8 Guard, so they can report what was blocked.
-3. Add the apps you want cleaned to its scope, then pick them in XLR8 Guard (or use auto mode).
+3. Add the apps you want cleaned to its scope, then switch them on in XLR8 Guard, or set **Block ads in** to **All apps**.
 4. Changes apply the next time each app starts.
 
 ## Building

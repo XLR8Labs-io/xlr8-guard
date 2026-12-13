@@ -1,64 +1,81 @@
 package io.xlr8labs.guard.ui.dialog;
 
+import android.app.Dialog;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Bundle;
-import androidx.fragment.app.DialogFragment;
-import android.view.LayoutInflater;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.Button;
-import android.widget.CheckBox;
+import android.widget.RadioGroup;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.DialogFragment;
+
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.materialswitch.MaterialSwitch;
+
 import io.xlr8labs.guard.Common;
 import io.xlr8labs.guard.R;
-import io.xlr8labs.guard.blocker.Util;
 import io.xlr8labs.guard.ui.MainActivity;
+import io.xlr8labs.guard.ui.ThemeSetting;
 
 public class SettingsDialogFragment extends DialogFragment
 {
-
-    private SharedPreferences mUiPref;
-    private CheckBox mCbShowSystemApps;
-    private CheckBox mCbShowDebugInfo;
-    private CheckBox mCbShowLauncherIcon;
-
     public static SettingsDialogFragment newInstance()
     {
         return new SettingsDialogFragment();
     }
 
+    @NonNull
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState)
+    public Dialog onCreateDialog(@Nullable Bundle savedInstanceState)
     {
+        final SharedPreferences uiPref = requireContext().getSharedPreferences(Common.UI_PREFS, Context.MODE_PRIVATE);
+        View view = getLayoutInflater().inflate(R.layout.dialog_settings, null);
 
-        mUiPref = getActivity().getSharedPreferences(Common.UI_PREFS, Common.getPrefMode());
-
-        getDialog().setTitle(R.string.action_settings);
-
-        View v = inflater.inflate(R.layout.dialog_settings, container, false);
-
-        mCbShowSystemApps = v.findViewById(R.id.cb_show_system_apps);
-        mCbShowSystemApps.setChecked(mUiPref.getBoolean(Common.KEY_SHOW_SYSTEM_APPS, false));
-
-        mCbShowDebugInfo = v.findViewById(R.id.cb_show_debug_info);
-        mCbShowDebugInfo.setChecked(Util.DEBUG);
-
-        Button mBtnOk = v.findViewById(R.id.btn_ok);
-
-        mBtnOk.setOnClickListener(new View.OnClickListener()
+        RadioGroup theme = view.findViewById(R.id.settings_theme);
+        theme.check(themeButton(ThemeSetting.get(uiPref)));
+        theme.setOnCheckedChangeListener((group, checkedId) ->
         {
-            @Override
-            public void onClick(View v)
-            {
-                Util.DEBUG = mCbShowDebugInfo.isChecked();
-
-                mUiPref.edit().putBoolean(Common.KEY_SHOW_SYSTEM_APPS, mCbShowSystemApps.isChecked()).apply();
-
-                ((MainActivity) getActivity()).refresh(true);
-                dismiss();
-            }
+            String chosen = themeValue(checkedId);
+            uiPref.edit().putString(Common.KEY_THEME, chosen).apply();
+            ThemeSetting.apply(chosen);
         });
 
-        return v;
+        MaterialSwitch showSystemApps = view.findViewById(R.id.settings_show_system_apps);
+        showSystemApps.setChecked(uiPref.getBoolean(Common.KEY_SHOW_SYSTEM_APPS, false));
+        showSystemApps.setOnCheckedChangeListener((button, checked) ->
+        {
+            uiPref.edit().putBoolean(Common.KEY_SHOW_SYSTEM_APPS, checked).apply();
+            ((MainActivity) requireActivity()).loadApps();
+        });
+
+        return new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.action_settings)
+                .setView(view)
+                .setPositiveButton(R.string.btn_done, null)
+                .create();
+    }
+
+    private static int themeButton(String theme)
+    {
+        switch (theme)
+        {
+            case ThemeSetting.LIGHT:
+                return R.id.settings_theme_light;
+            case ThemeSetting.DARK:
+                return R.id.settings_theme_dark;
+            default:
+                return R.id.settings_theme_system;
+        }
+    }
+
+    private static String themeValue(int buttonId)
+    {
+        if (buttonId == R.id.settings_theme_light)
+            return ThemeSetting.LIGHT;
+        if (buttonId == R.id.settings_theme_dark)
+            return ThemeSetting.DARK;
+        return ThemeSetting.SYSTEM;
     }
 }

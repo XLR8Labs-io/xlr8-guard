@@ -1,30 +1,29 @@
 package io.xlr8labs.guard.ui.adapter;
 
-import android.content.Context;
+import android.annotation.SuppressLint;
 import android.content.SharedPreferences;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
-import android.widget.Switch;
 import android.widget.TextView;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
-import androidx.fragment.app.DialogFragment;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.materialswitch.MaterialSwitch;
+
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 import io.xlr8labs.guard.Common;
 import io.xlr8labs.guard.R;
 import io.xlr8labs.guard.stats.AppStats;
-import io.xlr8labs.guard.stats.StatsDatabase;
-import io.xlr8labs.guard.ui.UIUtils;
-import io.xlr8labs.guard.ui.dialog.AppDetailDialogFragment;
-import io.xlr8labs.guard.ui.fragments.MainFragment;
+import io.xlr8labs.guard.ui.AppDetailsSheet;
+import io.xlr8labs.guard.ui.BlockingMode;
 import io.xlr8labs.guard.ui.models.AppDetails;
 
 /**
@@ -32,147 +31,92 @@ import io.xlr8labs.guard.ui.models.AppDetails;
  */
 public class AppsAdapter extends RecyclerView.Adapter<AppsAdapter.ViewHolder>
 {
+    private final AppCompatActivity activity;
+    private final SharedPreferences modPref;
 
-    private final Context mContext;
-    private final SharedPreferences mPref;
-    private ArrayList<AppDetails> appList;
-    private Map<String, AppStats> mAppStats;
-    private MainFragment.FragmentMode mMode;
+    private BlockingMode mode = BlockingMode.SELECTED;
+    private List<AppDetails> apps = new ArrayList<>();
+    private Map<String, AppStats> stats = Collections.emptyMap();
 
-    public AppsAdapter(Context context, ArrayList<AppDetails> list, MainFragment.FragmentMode mode)
+    public AppsAdapter(AppCompatActivity activity, SharedPreferences modPref)
     {
-        super();
-        mContext = context;
-        appList = list;
-
-        Context ctx = ContextCompat.createDeviceProtectedStorageContext(context);
-        if (ctx == null) ctx = context;
-
-        mPref = ctx.getSharedPreferences(Common.MOD_PREFS, Common.getPrefMode());
-
-        mMode = mode;
-
-        mAppStats = new HashMap<>();
+        this.activity = activity;
+        this.modPref = modPref;
     }
 
-    public void setAppList(ArrayList<AppDetails> list)
+    public void setMode(BlockingMode mode)
     {
-        appList = list;
+        this.mode = mode;
+        notifyItemRangeChanged(0, getItemCount());
+    }
 
-        mAppStats = StatsDatabase.get(mContext).readAll();
+    // Searching and reloading replace the whole list, so there is no narrower change to report
+    @SuppressLint("NotifyDataSetChanged")
+    public void setApps(List<AppDetails> apps, Map<String, AppStats> stats)
+    {
+        this.apps = apps;
+        this.stats = stats;
+        notifyDataSetChanged();
+    }
+
+    @NonNull
+    @Override
+    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType)
+    {
+        return new ViewHolder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_app, parent, false));
     }
 
     @Override
-    public ViewHolder onCreateViewHolder(ViewGroup parent, int viewType)
+    public void onBindViewHolder(@NonNull ViewHolder holder, int position)
     {
-        View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.card_app, parent, false);
-        return new ViewHolder(v);
-    }
+        final AppDetails app = apps.get(position);
+        final AppStats appStats = stats.get(app.getPackageName());
+        int blocked = appStats == null ? 0 : appStats.getBlockedAds();
 
-    private void setState(String pkgName, boolean checked)
-    {
-        /* auto mode */
-        if (mMode == MainFragment.FragmentMode.AUTO)
-        {
-            return;
-        }
+        app.loadIcon(holder.icon);
+        holder.name.setText(app.getName());
+        holder.stats.setVisibility(blocked == 0 ? View.GONE : View.VISIBLE);
+        holder.stats.setText(activity.getResources().getQuantityString(R.plurals.ads_blocked, blocked, blocked));
 
-        if (mMode == MainFragment.FragmentMode.BLACKLIST)
-        {
-            /* blacklist mode */
-            mPref.edit().putBoolean(pkgName, checked).apply();
-        }
-        else
-        {
-            /* whitelist mode */
-            mPref.edit().putBoolean(Common.getWhiteListKey(pkgName), checked).apply();
-        }
-    }
+        // Every app in scope is cleaned in "all apps" mode, so there is nothing to switch
+        holder.blockSwitch.setVisibility(mode == BlockingMode.ALL ? View.GONE : View.VISIBLE);
+        holder.blockSwitch.setOnCheckedChangeListener(null);
+        holder.blockSwitch.setChecked(Common.isBlockingEnabled(modPref, app.getPackageName()));
+        holder.blockSwitch.setContentDescription(activity.getString(R.string.block_ads_in, app.getName()));
+        holder.blockSwitch.setOnCheckedChangeListener((button, checked) -> setBlockingEnabled(app.getPackageName(), checked));
 
-    @Override
-    public void onBindViewHolder(ViewHolder holder, int position)
-    {
-
-        final AppDetails currentAppDetails = appList.get(position);
-
-        final AppStats appStats = mAppStats.get(currentAppDetails.getPackageName());
-        if (appStats != null && appStats.getBlockedAds() != 0)
-        {
-            holder.txtBlockNum.setText(mContext.getString(R.string.msg_block_num, appStats.getBlockedAds()));
-        }
-        else
-        {
-            holder.txtBlockNum.setText("");
-        }
-
-        currentAppDetails.loadIcon(holder.imgAppIcon);
-        holder.txtAppName.setText(currentAppDetails.getName());
-
-        if (mMode == MainFragment.FragmentMode.AUTO)
-        {
-            holder.switchEnable.setVisibility(View.GONE);
-        }
-        else
-        {
-            holder.switchEnable.setVisibility(View.VISIBLE);
-        }
-
-        holder.switchEnable.setChecked(currentAppDetails.isEnabled());
-        holder.switchEnable.setOnClickListener(new View.OnClickListener()
-        {
-            @Override
-            public void onClick(View v)
-            {
-                Switch sw = (Switch) v;
-                setState(currentAppDetails.getPackageName(), sw.isChecked());
-            }
-        });
-
-        holder.card.setOnClickListener(new View.OnClickListener()
-        {
-            @Override
-            public void onClick(View v)
-            {
-                DialogFragment dialog = AppDetailDialogFragment.newInstance(currentAppDetails.getName(), currentAppDetails.getPackageName(), appStats);
-                AppCompatActivity activity = (AppCompatActivity) mContext;
-                dialog.show(activity.getSupportFragmentManager(), "dialog");
-            }
-        });
-
-        holder.imgAppIcon.setOnClickListener(new View.OnClickListener()
-        {
-            @Override
-            public void onClick(View v)
-            {
-                UIUtils.restartApp(mContext, currentAppDetails.getPackageName());
-            }
-        });
+        holder.itemView.setOnClickListener(v ->
+                AppDetailsSheet.newInstance(app.getName(), app.getPackageName(), appStats).show(activity.getSupportFragmentManager(), "details"));
     }
 
     @Override
     public int getItemCount()
     {
-        return appList.size();
+        return apps.size();
     }
 
-    public static class ViewHolder extends RecyclerView.ViewHolder
+    private void setBlockingEnabled(String pkgName, boolean enabled)
     {
+        if (mode == BlockingMode.SELECTED)
+            modPref.edit().putBoolean(pkgName, enabled).apply();
+        else if (mode == BlockingMode.ALL_EXCEPT_SELECTED)
+            modPref.edit().putBoolean(Common.getWhiteListKey(pkgName), !enabled).apply();
+    }
 
-        View card;
-        ImageView imgAppIcon;
-        TextView txtAppName;
-        TextView txtBlockNum;
-        Switch switchEnable;
+    static class ViewHolder extends RecyclerView.ViewHolder
+    {
+        final ImageView icon;
+        final TextView name;
+        final TextView stats;
+        final MaterialSwitch blockSwitch;
 
-        ViewHolder(View v)
+        ViewHolder(View view)
         {
-            super(v);
-
-            card = v;
-            imgAppIcon = v.findViewById(R.id.img_app_icon);
-            txtAppName = v.findViewById(R.id.txt_app_name);
-            txtBlockNum = v.findViewById(R.id.txt_block_num);
-            switchEnable = v.findViewById(R.id.switch_enable);
+            super(view);
+            icon = view.findViewById(R.id.app_icon);
+            name = view.findViewById(R.id.app_name);
+            stats = view.findViewById(R.id.app_stats);
+            blockSwitch = view.findViewById(R.id.app_switch);
         }
     }
 }

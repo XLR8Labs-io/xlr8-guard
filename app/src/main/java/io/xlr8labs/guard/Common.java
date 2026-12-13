@@ -1,8 +1,7 @@
 package io.xlr8labs.guard;
 
 import android.content.Context;
-
-import io.xlr8labs.guard.ui.fragments.MainFragment;
+import android.content.SharedPreferences;
 
 /**
  * Created by fatminmin on 2015/10/1.
@@ -15,18 +14,14 @@ public class Common
     public final static String UI_PREFS = "UI_PREF";
 
     // UI Pref
-    public final static String KEY_FIRST_TIME = "first_time_2_0_alpha_7";
     public final static String KEY_SHOW_SYSTEM_APPS = "show_system_apps";
-    public final static String KEY_SHOW_LAUNCHER_ICON = "show_launcher_icon";
+    public final static String KEY_THEME = "theme";
 
     // Xposed Mod Pref
     public final static String KEY_MODE = "mode";
     public final static String VALUE_MODE_AUTO = "auto";
     public final static String VALUE_MODE_BLACKLIST = "blacklist";
     public final static String VALUE_MODE_WHITELIST = "whitelist";
-
-    // Fragment Name
-    public final static String FRG_MAIN = "main_fragment";
 
     // GuardProvider
     public final static String KEY_PKG_NAME = "PKG_NAME";
@@ -38,20 +33,21 @@ public class Common
         throw new InstantiationException("This class is not for instantiation");
     }
 
-    public static String getModeString(MainFragment.FragmentMode mode)
+    /**
+     * Whether ads are blocked in an app under the current mode. Shared by the hooks and the UI so the switches
+     * always show what the hooks do; it lives here because the UI process cannot load Main.
+     */
+    public static boolean isBlockingEnabled(SharedPreferences pref, String pkgName)
     {
-        switch (mode)
-        {
-            case AUTO:
-                return Common.VALUE_MODE_AUTO;
-            case BLACKLIST:
-                return Common.VALUE_MODE_BLACKLIST;
-            case WHITELIST:
-                return Common.VALUE_MODE_WHITELIST;
-            default:
-                break;
-        }
-        return Common.VALUE_MODE_BLACKLIST;
+        String mode = pref.getString(KEY_MODE, VALUE_MODE_BLACKLIST);
+
+        if (mode.equals(VALUE_MODE_AUTO))
+            return true;
+
+        if (mode.equals(VALUE_MODE_BLACKLIST))
+            return pref.getBoolean(pkgName, false);
+
+        return !pref.getBoolean(getWhiteListKey(pkgName), false);
     }
 
     public static String getWhiteListKey(String pkgName)

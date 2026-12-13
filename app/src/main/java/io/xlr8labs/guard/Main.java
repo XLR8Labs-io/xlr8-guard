@@ -2,7 +2,6 @@ package io.xlr8labs.guard;
 
 import android.app.Application;
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.os.Build;
 
 import java.io.File;
@@ -95,24 +94,6 @@ public class Main implements IXposedHookZygoteInit, IXposedHookLoadPackage
             /* Custom Mod*/
     };
 
-    static boolean isEnabled(SharedPreferences pref, String pkgName)
-    {
-        String mode = pref.getString(Common.KEY_MODE, Common.VALUE_MODE_BLACKLIST);
-
-        if (mode.equals(Common.VALUE_MODE_AUTO))
-        {
-            return true;
-        }
-        else if (mode.equals(Common.VALUE_MODE_BLACKLIST))
-        {
-            return pref.getBoolean(pkgName, false);
-        }
-        else
-        {
-            return !pref.getBoolean(Common.getWhiteListKey(pkgName), false);
-        }
-    }
-
     private static void appSpecific(String packageName, LoadPackageParam lpparam)
     {
         _2chMate.handleLoadPackage(packageName, lpparam);
@@ -197,7 +178,7 @@ public class Main implements IXposedHookZygoteInit, IXposedHookLoadPackage
     {
         final String packageName = lpparam.packageName;
 
-        if (!isEnabled(pref, packageName))
+        if (!Common.isBlockingEnabled(pref, packageName))
             return;
 
         Util.log(packageName, "is enabled for XLR8 Guard");

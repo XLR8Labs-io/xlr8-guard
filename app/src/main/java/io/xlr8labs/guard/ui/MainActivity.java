@@ -1,6 +1,5 @@
 package io.xlr8labs.guard.ui;
 
-import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
@@ -8,75 +7,61 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.net.Uri;
-import android.os.AsyncTask;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.TextView;
 
 import androidx.activity.OnBackPressedCallback;
-import androidx.appcompat.app.ActionBarDrawerToggle;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
 import androidx.core.content.ContextCompat;
-import androidx.core.view.GravityCompat;
-import androidx.core.view.MenuItemCompat;
-import androidx.drawerlayout.widget.DrawerLayout;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
-import androidx.viewpager.widget.ViewPager;
 
-import com.google.android.material.navigation.NavigationView;
-import com.google.android.material.tabs.TabLayout;
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 import io.xlr8labs.guard.Common;
 import io.xlr8labs.guard.PrefFileManager;
 import io.xlr8labs.guard.R;
-import io.xlr8labs.guard.ui.adapter.ModeFragmentAdapter;
+import io.xlr8labs.guard.blocker.Util;
+import io.xlr8labs.guard.stats.AppStats;
+import io.xlr8labs.guard.stats.StatsDatabase;
+import io.xlr8labs.guard.ui.adapter.AppsAdapter;
 import io.xlr8labs.guard.ui.dialog.SettingsDialogFragment;
-import io.xlr8labs.guard.ui.fragments.MainFragment;
 import io.xlr8labs.guard.ui.models.AppDetails;
 
 public class MainActivity extends AppCompatActivity
 {
+    private final ExecutorService appLoader = Executors.newSingleThreadExecutor();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
-    public volatile ArrayList<AppDetails> masterAppList;
-
-    private ArrayList<AppDetails> filteredAppList;
     private SharedPreferences uiPref;
-    public SharedPreferences modPref;
-    private ViewPager mViewPager;
-    private ModeFragmentAdapter mAdapter;
-    private DrawerLayout mDrawerLayout;
-    private final NavigationView.OnNavigationItemSelectedListener mNavListener = new NavigationView.OnNavigationItemSelectedListener()
-    {
-        @Override
-        public boolean onNavigationItemSelected(MenuItem menuItem)
-        {
-            mDrawerLayout.closeDrawers();
-            // R.id values are not constants since AGP 8, so they cannot be switch cases
-            int id = menuItem.getItemId();
-            if (id == R.id.action_settings)
-            {
-                SettingsDialogFragment.newInstance().show(getSupportFragmentManager(), "dialog");
-            }
-            else if (id == R.id.action_tutorial)
-            {
-                showIntro();
-            }
-            else if (id == R.id.action_about)
-            {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/XLR8Labs-io/xlr8-guard")));
-            }
-            return true;
-        }
-    };
-    private ActionBarDrawerToggle mToggle;
-    private ProgressDialog progressDialog;
-    private SwipeRefreshLayout swipeRefreshLayout;
+    private SharedPreferences modPref;
     private PrefFileManager prefFileManager;
+
+    private AppsAdapter adapter;
+    private SwipeRefreshLayout swipeRefresh;
+    private TextView modeHint;
+
+    private List<AppDetails> apps = new ArrayList<>();
+    private Map<String, AppStats> stats = Collections.emptyMap();
+    private String query = "";
 
     @Override
     public void attachBaseContext(Context newBase)
@@ -105,148 +90,107 @@ public class MainActivity extends AppCompatActivity
         super.onCreate(savedInstanceState);
         prefFileManager.fixFolderPermissionsAsync();
 
-        Context ctx = ContextCompat.createDeviceProtectedStorageContext(this);
-        if (ctx == null) ctx = this;
+        Context deviceContext = ContextCompat.createDeviceProtectedStorageContext(this);
+        if (deviceContext == null) deviceContext = this;
 
-        uiPref = getSharedPreferences(Common.UI_PREFS, Common.getPrefMode());
-        modPref = ctx.getSharedPreferences(Common.MOD_PREFS, Common.getPrefMode());
-
-        progressDialog = new ProgressDialog(this, R.style.MainSpinnerDialogStyle);
-        progressDialog.setProgressStyle(ProgressDialog.STYLE_SPINNER);
-        progressDialog.setMessage(getString(R.string.msg_wait));
-        progressDialog.setCancelable(false);
-
-        if (uiPref.getBoolean(Common.KEY_FIRST_TIME, true))
-        {
-            uiPref.edit().putBoolean(Common.KEY_FIRST_TIME, false).apply();
-            showIntro();
-        }
+        uiPref = getSharedPreferences(Common.UI_PREFS, MODE_PRIVATE);
+        modPref = deviceContext.getSharedPreferences(Common.MOD_PREFS, Common.getPrefMode());
 
         setContentView(R.layout.activity_main);
 
-        // actionbar setup
-        if (getSupportActionBar() != null)
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        setSupportActionBar(toolbar);
+
+        findViewById(R.id.inactive_banner).setVisibility(Util.xposedEnabled() ? View.GONE : View.VISIBLE);
+
+        adapter = new AppsAdapter(this, modPref);
+        RecyclerView appList = findViewById(R.id.app_list);
+        appList.setLayoutManager(new LinearLayoutManager(this));
+        appList.setAdapter(adapter);
+
+        modeHint = findViewById(R.id.mode_hint);
+        setUpModeMenu(findViewById(R.id.mode_menu));
+
+        swipeRefresh = findViewById(R.id.swipe_refresh);
+        swipeRefresh.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener()
         {
-            getSupportActionBar().setDisplayHomeAsUpEnabled(true);
-            getSupportActionBar().setHomeButtonEnabled(true);
-        }
+            @Override
+            public void onRefresh()
+            {
+                loadApps();
+            }
+        });
 
-        // drawer view and navigation view setup
-        NavigationView mNavigationView = findViewById(R.id.navigation_view);
-        mNavigationView.setNavigationItemSelectedListener(mNavListener);
-
-        mDrawerLayout = findViewById(R.id.drawer_layout);
+        // Keep the app around when leaving the main screen, as before
         getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true)
         {
             @Override
             public void handleOnBackPressed()
             {
-                if (mDrawerLayout.isDrawerOpen(GravityCompat.START))
-                    mDrawerLayout.closeDrawer(GravityCompat.START);
-                else if (mDrawerLayout.isDrawerOpen(GravityCompat.END))
-                    mDrawerLayout.closeDrawer(GravityCompat.END);
-                else
-                    moveTaskToBack(true);
+                moveTaskToBack(true);
             }
         });
-        mToggle = new ActionBarDrawerToggle(this, mDrawerLayout, R.string.app_name, R.string.app_name);
-        mDrawerLayout.addDrawerListener(mToggle);
-        mToggle.syncState();
-
-        // setup tab view
-        mAdapter = new ModeFragmentAdapter(getSupportFragmentManager(), MainActivity.this);
-        mViewPager = findViewById(R.id.viewpager);
-        mViewPager.setAdapter(mAdapter);
-        mViewPager.addOnPageChangeListener(new ViewPager.OnPageChangeListener()
-        {
-            @Override
-            public void onPageScrolled(int position, float positionOffset, int positionOffsetPixels)
-            {
-            }
-
-            @Override
-            public void onPageSelected(int position)
-            {
-                MainFragment fragment = (MainFragment) mAdapter.getItem(position);
-                if (fragment.isAlive)
-                {
-                    fragment.refreshUI();
-                }
-                refresh(true);
-            }
-
-            @Override
-            public void onPageScrollStateChanged(int state)
-            {
-                if (state == 1)
-                {
-                    swipeRefreshLayout.setEnabled(false);
-                }
-                else if (state == 0)
-                {
-                    swipeRefreshLayout.setEnabled(true);
-                }
-            }
-        });
-
-        TabLayout mTabLayout = findViewById(R.id.sliding_tabs);
-        mTabLayout.setupWithViewPager(mViewPager);
-
-        switch (modPref.getString(Common.KEY_MODE, Common.VALUE_MODE_BLACKLIST))
-        {
-            case Common.VALUE_MODE_AUTO:
-                mViewPager.setCurrentItem(0);
-                break;
-            case Common.VALUE_MODE_BLACKLIST:
-                mViewPager.setCurrentItem(1);
-                break;
-            case Common.VALUE_MODE_WHITELIST:
-                mViewPager.setCurrentItem(2);
-                break;
-            default:
-                break;
-        }
-
-        masterAppList = new ArrayList<>();
-        filteredAppList = new ArrayList<>();
-
-        swipeRefreshLayout = findViewById(R.id.swipeRefresh);
-        swipeRefreshLayout.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener()
-        {
-            @Override
-            public void onRefresh()
-            {
-                refresh(false);
-            }
-        });
-
-        refresh(true);
     }
 
     @Override
-    public void onResume()
+    protected void onResume()
     {
-        refresh(false);
         super.onResume();
+        // Statistics change while the app is in the background
+        loadApps();
+    }
+
+    @Override
+    protected void onDestroy()
+    {
+        appLoader.shutdownNow();
+        super.onDestroy();
+    }
+
+    private void setUpModeMenu(MaterialAutoCompleteTextView modeMenu)
+    {
+        final BlockingMode[] modes = BlockingMode.values();
+        String[] labels = new String[modes.length];
+        for (int i = 0; i < modes.length; i++)
+            labels[i] = getString(modes[i].label);
+
+        modeMenu.setSimpleItems(labels);
+        modeMenu.setOnItemClickListener((parent, view, position, id) -> showMode(modes[position], true));
+
+        BlockingMode current = BlockingMode.fromPref(modPref.getString(Common.KEY_MODE, Common.VALUE_MODE_BLACKLIST));
+        modeMenu.setText(getString(current.label), false);
+        showMode(current, false);
+    }
+
+    private void showMode(BlockingMode mode, boolean save)
+    {
+        if (save)
+            modPref.edit().putString(Common.KEY_MODE, mode.prefValue).apply();
+
+        modeHint.setText(mode.hint);
+        adapter.setMode(mode);
     }
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu)
     {
         getMenuInflater().inflate(R.menu.menu_main, menu);
-        SearchView searchView = (SearchView) MenuItemCompat.getActionView(menu.findItem(R.id.action_search));
+
+        SearchView searchView = (SearchView) menu.findItem(R.id.action_search).getActionView();
+        searchView.setQueryHint(getString(R.string.search_hint));
         searchView.setOnQueryTextListener(new SearchView.OnQueryTextListener()
         {
             @Override
-            public boolean onQueryTextSubmit(String query)
+            public boolean onQueryTextSubmit(String text)
             {
                 return false;
             }
 
             @Override
-            public boolean onQueryTextChange(String query)
+            public boolean onQueryTextChange(String text)
             {
-                filterAppList(query);
+                query = text;
+                showApps();
                 return true;
             }
         });
@@ -257,76 +201,74 @@ public class MainActivity extends AppCompatActivity
     @Override
     public boolean onOptionsItemSelected(MenuItem item)
     {
-        return mToggle.onOptionsItemSelected(item) || super.onOptionsItemSelected(item);
-    }
+        int id = item.getItemId();
 
-    private MainFragment getCurrentFragment()
-    {
-        return (MainFragment) mAdapter.getItem(mViewPager.getCurrentItem());
-    }
-
-    private void showIntro()
-    {
-        Intent intent = new Intent(this, GuardIntro.class);
-        startActivity(intent);
-    }
-
-    public void refresh(final boolean displayProgressDialog)
-    {
-        new AsyncTask<Void, Void, Void>()
+        if (id == R.id.action_settings)
         {
+            SettingsDialogFragment.newInstance().show(getSupportFragmentManager(), "settings");
+            return true;
+        }
 
-            @Override
-            protected void onPreExecute()
-            {
-                if (displayProgressDialog)
-                {
-                    progressDialog.show();
-                }
-            }
+        if (id == R.id.action_about)
+        {
+            startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/XLR8Labs-io/xlr8-guard")));
+            return true;
+        }
 
-            @Override
-            protected Void doInBackground(Void... voids)
-            {
-                updateAppList(getPackageManager());
-                return null;
-            }
-
-            @Override
-            protected void onPostExecute(Void aVoid)
-            {
-                getCurrentFragment().updateAndNotify(masterAppList);
-                progressDialog.dismiss();
-                swipeRefreshLayout.setRefreshing(false);
-            }
-        }.execute();
+        return super.onOptionsItemSelected(item);
     }
 
-    private void updateAppList(final PackageManager pm)
+    /** Reloads installed apps and their statistics off the main thread. */
+    public void loadApps()
     {
+        swipeRefresh.setRefreshing(true);
 
-        boolean showSystemApps = uiPref.getBoolean(Common.KEY_SHOW_SYSTEM_APPS, false);
-        ArrayList<AppDetails> temp = new ArrayList<>();
+        final boolean showSystemApps = uiPref.getBoolean(Common.KEY_SHOW_SYSTEM_APPS, false);
+        final PackageManager pm = getPackageManager();
+        final StatsDatabase statsDatabase = StatsDatabase.get(this);
+
+        appLoader.execute(() ->
+        {
+            final List<AppDetails> loaded = readInstalledApps(pm, showSystemApps);
+            final Map<String, AppStats> loadedStats = statsDatabase.readAll();
+
+            mainHandler.post(() ->
+            {
+                if (isDestroyed())
+                    return;
+
+                apps = loaded;
+                stats = loadedStats;
+                showApps();
+                swipeRefresh.setRefreshing(false);
+            });
+        });
+    }
+
+    private List<AppDetails> readInstalledApps(PackageManager pm, boolean showSystemApps)
+    {
+        List<AppDetails> installed = new ArrayList<>();
+        SharedPreferences.Editor defaults = null;
 
         for (PackageInfo info : pm.getInstalledPackages(0))
         {
-            if (showSystemApps || (info.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) == 0)
-            {
-                String name = (String) info.applicationInfo.loadLabel(pm);
-                String packageName = info.packageName;
-                boolean isEnabled = isPackageEnabled(packageName);
+            boolean isSystem = (info.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
 
-                temp.add(new AppDetails(name, packageName, info.applicationInfo, isEnabled));
-            }
+            if (showSystemApps || !isSystem)
+                installed.add(new AppDetails(info.applicationInfo.loadLabel(pm).toString(), info.packageName, info.applicationInfo));
 
-            // setting initial value for system apps
-            if ((info.applicationInfo.flags & ApplicationInfo.FLAG_SYSTEM) == 1 && !modPref.contains(info.packageName))
+            // System apps start excluded in "all apps except selected", so that mode does not touch them unasked
+            if (isSystem && !modPref.contains(info.packageName))
             {
-                modPref.edit().putBoolean(info.packageName, false).putBoolean(Common.getWhiteListKey(info.packageName), true).apply();
+                if (defaults == null) defaults = modPref.edit();
+                defaults.putBoolean(info.packageName, false).putBoolean(Common.getWhiteListKey(info.packageName), true);
             }
         }
 
-        Collections.sort(temp, new Comparator<AppDetails>()
+        if (defaults != null)
+            defaults.apply();
+
+        Collections.sort(installed, new Comparator<AppDetails>()
         {
             @Override
             public int compare(AppDetails l, AppDetails r)
@@ -335,36 +277,20 @@ public class MainActivity extends AppCompatActivity
             }
         });
 
-        masterAppList = temp;
+        return installed;
     }
 
-    private boolean isPackageEnabled(String pkgName)
+    private void showApps()
     {
-        if (getCurrentFragment().getMode() == MainFragment.FragmentMode.AUTO)
+        String keyword = query.toLowerCase(Locale.ROOT);
+        List<AppDetails> shown = new ArrayList<>();
+
+        for (AppDetails app : apps)
         {
-            return true;
+            if (keyword.isEmpty() || app.getName().toLowerCase(Locale.ROOT).contains(keyword))
+                shown.add(app);
         }
 
-        if (getCurrentFragment().getMode() == MainFragment.FragmentMode.BLACKLIST)
-        {
-            return modPref.getBoolean(pkgName, false);
-        }
-
-        return modPref.getBoolean(Common.getWhiteListKey(pkgName), false);
-    }
-
-    private void filterAppList(String keyword)
-    {
-        filteredAppList.clear();
-
-        for (AppDetails info : masterAppList)
-        {
-            if (info.getName().toLowerCase().contains(keyword.toLowerCase()))
-            {
-                filteredAppList.add(info);
-            }
-        }
-
-        getCurrentFragment().updateAndNotify(filteredAppList);
+        adapter.setApps(shown, stats);
     }
 }

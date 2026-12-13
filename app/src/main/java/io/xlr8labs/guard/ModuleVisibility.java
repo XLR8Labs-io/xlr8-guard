@@ -70,7 +70,7 @@ final class ModuleVisibility
                 if (pref.hasFileChanged())
                     pref.reload();
 
-                if (Main.isEnabled(pref, caller))
+                if (Common.isBlockingEnabled(pref, caller))
                     param.setResult(false);
             }
         });

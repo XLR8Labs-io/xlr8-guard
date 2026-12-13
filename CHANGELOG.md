@@ -3,6 +3,10 @@
 ## Unreleased
 
 - XLR8 Guard has its own icon: a shield with a lightning bolt, in our green. It also follows Android 13's themed icons.
+- XLR8 Guard has a new look built on Material 3. It follows the phone's light or dark setting, or you can pick one under Settings.
+- One menu now chooses where ads are blocked: all apps, selected apps, or all apps except selected ones. Every switch means "block ads in this app", in every mode.
+- Tapping an app opens its details, with a Restart app button. Restarting an app used to need a tap on its icon, which nothing explained.
+- The welcome screens are gone; they showed screenshots of the old app. So are two settings that did nothing: crash reports, which were removed earlier, and debug info.
 - XLR8 Guard now needs Android 6.0 or newer; LSPosed itself needs 8.1. Its libraries are current again, and the welcome screens look the same as before.
 - An app's ad networks are now all listed. A network whose name starts like another one's, such as AdMob after Ad Manager, was left out before.
 - Each blocked ad is now counted once. Before, the count also went up every time an app retried a blocked ad or checked whether one was ready, so a game left open could climb by hundreds.
