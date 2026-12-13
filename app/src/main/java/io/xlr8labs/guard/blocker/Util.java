@@ -12,9 +12,11 @@ import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 
 import de.robv.android.xposed.XC_MethodHook;
@@ -29,6 +31,9 @@ public final class Util
     public static boolean DEBUG = BuildConfig.DEBUG;
 
     public static ExecutorService notifyWorker;
+
+    // Blockers that walk to the same SDK superclass would otherwise hook its methods twice and answer the app twice
+    private static final Set<Method> hookedMethods = Collections.newSetFromMap(new ConcurrentHashMap<Method, Boolean>());
 
     public static final String TAG = "XLR8Guard";
     private static final String PACKAGE = "io.xlr8labs.guard";
@@ -146,6 +151,8 @@ public final class Util
      * SDK's own superclasses (e.g. AdView#loadAd lives in BaseAdView). XposedBridge.hookAllMethods only
      * sees declared methods and throws on the first abstract one, leaving the remaining overloads unhooked.
      *
+     * A method already hooked by another blocker is left alone.
+     *
      * @throws NoSuchMethodError if no overload exists, so callers do not report an SDK that is not there
      */
     public static void hookAllMethods(String className, ClassLoader classLoader, String method, XC_MethodHook callBack)
@@ -156,7 +163,10 @@ public final class Util
             throw new NoSuchMethodError(className + "#" + method);
 
         for (Method hookable : methods)
-            XposedBridge.hookMethod(hookable, callBack);
+        {
+            if (hookedMethods.add(hookable))
+                XposedBridge.hookMethod(hookable, callBack);
+        }
     }
 
     static List<Method> findHookableMethods(Class<?> clazz, String method)

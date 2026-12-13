@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- When XLR8 Guard blocks a LevelPlay, Unity Ads or Vungle ad, the app is now told no ad was available. Buttons that offer a reward for watching an ad stop waiting instead of spinning.
 - Apps and games that get their ads through ironSource LevelPlay, or show them with current Unity Ads or Vungle, no longer show those ads. Before, these SDKs were not blocked at all. Tested on a game using LevelPlay with Unity Ads 4.22 and Vungle 7.8.
 - Ads that load through a method the ad class inherits, such as Google AdMob banners, are now blocked. Before, one abstract method in an ad SDK could also stop every other block for that SDK from being set up.
 - Apps that skip part of the usual startup are now covered too; some were never blocked at all.

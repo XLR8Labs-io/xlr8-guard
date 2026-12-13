@@ -107,6 +107,8 @@ Then register the new blocker in the `blockers` array in `Main`. Name blocking c
 
 `removeBanner` and `blockAdFunction` hook every overload of the method, including ones the class inherits from the SDK's own superclasses, so name the public ad class rather than its internal base class.
 
+If the app waits for a load result, block the load with `ApiBlocking.blockAdLoad` and pass a `LoadFailure` that calls the SDK's own "no fill" callback; otherwise a button that offers a reward for watching an ad can spin forever. `LevelPlay`, `UnityAds` and `Vungle` show the three ways an SDK hands over its listener: through a setter, as a method argument, or through a getter on the ad.
+
 ## Credits
 
 XLR8 Guard builds on MinMinGuard and the work of its contributors:

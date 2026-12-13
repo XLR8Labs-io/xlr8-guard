@@ -1,5 +1,6 @@
 package io.xlr8labs.guard.blocker.adnetwork;
 
+import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 import io.xlr8labs.guard.blocker.ApiBlocking;
 import io.xlr8labs.guard.blocker.Blocker;
@@ -18,6 +19,9 @@ public class Vungle extends Blocker
     private static final String BANNER = "com.vungle.ads.VungleBannerView";
     private static final String BANNER_PREFIX = "com.vungle.ads";
 
+    // Reason AD_RESPONSE_EMPTY: what the SDK reports when there is no ad to serve
+    private static final String NO_FILL_ERROR = "com.vungle.ads.AdResponseEmptyError";
+
     @Override
     public boolean handleLoadPackage(String packageName, XC_LoadPackage.LoadPackageParam lpparam)
     {
@@ -29,14 +33,30 @@ public class Vungle extends Blocker
         result |= ApiBlocking.blockAdFunction(packageName, VUNGLE_PUBLISHER, "loadAd", lpparam);
         result |= ApiBlocking.blockAdFunction(packageName, VUNGLE_PUBLISHER, "isAdPlayable", lpparam);
 
-        result |= ApiBlocking.blockAdFunction(packageName, BASE_AD, "load", lpparam);
-        // Overrides BaseAd#load(String), so the BaseAd hook does not see interstitial and rewarded loads
-        result |= ApiBlocking.blockAdFunctionExact(packageName, FULLSCREEN_AD, "load", String.class, lpparam);
+        // BaseFullscreenAd overrides BaseAd#load(String); together the two cover every ad type
+        result |= ApiBlocking.blockAdLoad(packageName, FULLSCREEN_AD, "load", NO_FILL, lpparam);
+        result |= ApiBlocking.blockAdLoad(packageName, BASE_AD, "load", NO_FILL, lpparam);
         result |= ApiBlocking.blockAdFunction(packageName, FULLSCREEN_AD, "play", lpparam);
         result |= ApiBlocking.removeBanner(packageName, BANNER, "load", lpparam);
 
         return result;
     }
+
+    private static final ApiBlocking.LoadFailure NO_FILL = new ApiBlocking.LoadFailure()
+    {
+        @Override
+        public void report(Object ad, Object[] args)
+        {
+            Object listener = XposedHelpers.callMethod(ad, "getAdListener");
+
+            if (listener == null)
+                return;
+
+            Object error = XposedHelpers.newInstance(XposedHelpers.findClass(NO_FILL_ERROR, ad.getClass().getClassLoader()), "Ad response is empty");
+
+            XposedHelpers.callMethod(listener, "onAdFailedToLoad", ad, error);
+        }
+    };
 
     @Override
     public String getBanner()
