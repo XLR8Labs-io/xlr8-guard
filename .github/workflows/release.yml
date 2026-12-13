@@ -39,7 +39,7 @@ jobs:
         run: |
           export RELEASE_STORE_FILE="$RUNNER_TEMP/release.jks"
           echo "$RELEASE_KEYSTORE_BASE64" | base64 -d > "$RELEASE_STORE_FILE"
-          ./gradlew testReleaseUnitTest assembleRelease
+          ./gradlew testDebugUnitTest assembleRelease
 
       # Without the key the build still succeeds but leaves the APK unsigned; this stops that being published
       - name: Verify the signature
