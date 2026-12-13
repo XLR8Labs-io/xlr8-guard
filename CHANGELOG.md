@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Each blocked ad is now counted once. Before, the count also went up every time an app retried a blocked ad or checked whether one was ready, so a game left open could climb by hundreds.
 - Full-screen ads from current Google AdMob and Ad Manager (interstitial, rewarded, rewarded interstitial and app-open) are now blocked; before, only banners were. AppLovin MAX app-open ads are now blocked too, and MAX banners collapse instead of leaving a blank strip.
 - Apps using AdMob or AppLovin MAX are now told no ad was available when one is blocked, like LevelPlay, Unity Ads and Vungle apps.
 - When XLR8 Guard blocks a LevelPlay, Unity Ads or Vungle ad, the app is now told no ad was available. Buttons that offer a reward for watching an ad stop waiting instead of spinning.

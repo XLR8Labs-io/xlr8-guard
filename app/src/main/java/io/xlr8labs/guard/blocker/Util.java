@@ -112,6 +112,17 @@ public final class Util
         }).start();
     }
 
+    private static final BlockedAdCounter blockedAdCounter = new BlockedAdCounter();
+
+    /**
+     * Counts a blocked ad, once per ad object, or per ad unit for static calls (site names the hooked method).
+     */
+    public static void countBlockedAd(Context context, String pkgName, Object receiver, String site, Object[] args)
+    {
+        if (blockedAdCounter.isNewAd(receiver, site, args))
+            notifyRemoveAdView(context, pkgName, 1);
+    }
+
     public static void notifyRemoveAdView(final Context context, final String pkgName, final int blockNum)
     {
         final Context mContext;

@@ -7,7 +7,7 @@ public class ViewBlocking
 {
     public static void removeAdView(String packageName, View view)
     {
-        Util.notifyRemoveAdView(view.getContext(), packageName, 1);
+        Util.countBlockedAd(view.getContext(), packageName, view, null, null);
         removeAdView(packageName, view, true, 51);
     }
 

@@ -31,7 +31,7 @@ public final class Viafree
             protected void beforeHookedMethod(MethodHookParam param)
             {
                 param.setResult(new ArrayList<Object>());
-                Util.notifyRemoveAdView(null, packageName, 1);
+                Util.countBlockedAd(null, packageName, param.thisObject, className + "#" + method, param.args);
             }
         });
 
