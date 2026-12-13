@@ -1,98 +1,131 @@
-# ![icon](images/ic_launcher.png) MinMinGuard 
+# ![icon](images/ic_launcher.png) XLR8 Guard
 
-[![Build Status](https://travis-ci.org/chiehmin/MinMinGuard.svg?branch=master)](https://travis-ci.org/chiehmin/MinMinGuard)
+[![Build](https://github.com/XLR8Labs-io/xlr8-guard/actions/workflows/build.yml/badge.svg)](https://github.com/XLR8Labs-io/xlr8-guard/actions/workflows/build.yml)
 
-- [Introduction](#introduction)
-- [Discussion and Supports](#discussion-and-supports)
-- [Developing and Contributing](#developing-and-contributing)
-- [Contributors](#contributors)
-- [Legal and Licensing](#legal-and-licensing)
+XLR8 Guard is an ad remover for Android built on the Xposed framework (LSPosed). It removes both the ads inside apps and the empty space those ads leave behind, so the app's own content expands into it instead of leaving a blank banner slot.
 
-## Introduction
-MinMinGuard is an Ad-remover made with Xposed Framework for Android. MinMinGuard can completely remove both the ads inside apps and the empty space caused by those ads. Conventional ads removing apps are only able to block the ad content, but the space taken by the ad will still remain unused (black). MinMinGuard successfully removes that black space, which extends the app window and makes your user-experience better!
+It is for people with a rooted Android device running LSPosed who want ads gone from the apps they use, without a system-wide host blocker.
 
-![Comparison](http://fatminmin.com/mmg/compare.png)
+XLR8 Guard is a fork of [MinMinGuard](https://github.com/chiehmin/MinMinGuard) by FatMinMin and contributors.
 
-## Discussion and Supports
-If you have any idea or need some supports, you are welcome to post on the Xda Developers forum or chat in the Gitter Room.
+- [How it works](#how-it-works)
+- [Installing](#installing)
+- [Building](#building)
+- [Releases](#releases)
+- [Adding a new ad network](#adding-a-new-ad-network)
+- [Credits](#credits)
+- [License](#license)
 
-[![](images/xda_link.png)](http://forum.xda-developers.com/xposed/modules/xposed-minminguard-v1-7-0-cancelled-t2597332)
-[![Join the chat at https://gitter.im/MinMinGuard/MinMinGuard](https://badges.gitter.im/MinMinGuard/MinMinGuard.svg)](https://gitter.im/MinMinGuard/MinMinGuard?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
+## How it works
 
-## Developing and Contributing
+For every app it is enabled for (all apps, selected apps, or all apps except selected ones), XLR8 Guard hooks app startup and applies:
 
-### Adding a new ad network into support
+- **API blocking**: each class in `blocker/adnetwork` hooks one ad SDK's load/show calls and turns them into no-ops.
+- **Name blocking**: views whose class matches a known ad SDK are collapsed when they are added or inflated.
+- **URL filtering** (per app, opt-in): WebView loads matching the bundled ad host list are blocked.
+- **DNS** (opt-in, Settings): lookups the app makes through Java's `InetAddress`, which covers OkHttp, `HttpURLConnection` and most ad SDKs, go to a DNS over HTTPS provider (AdGuard, NextDNS or any https address) instead of the phone's DNS. Names the provider blocks fail to resolve. WebView and native code still use the phone's DNS, and if the provider can't be reached, lookups fall back to it.
 
-You may find some apps' ads are not blocked and removed by MinMinGuard. This may cause by the apps use non-supported ad networks(some local ads providers ex: Vpon in Taiwan). In this case you can help me by doing a reverse engineering on the app and add the non-supported ad network into support.
+Blocked ads are collapsed together with any small parent container, so no empty space is left.
+
+## Installing
+
+1. Install the APK from [Releases](https://github.com/XLR8Labs-io/xlr8-guard/releases) on a rooted device with LSPosed.
+2. Enable XLR8 Guard in LSPosed Manager. On Android 11 and newer, also add **System Framework** to its scope and reboot once. This lets the apps you clean see XLR8 Guard, and only XLR8 Guard, so they can report what was blocked.
+3. Add the apps you want cleaned to its scope, then switch them on in XLR8 Guard, or set **Block ads in** to **All apps**.
+4. Changes apply the next time each app starts.
+
+## Building
+
+Requires JDK 21 and the Android SDK (platform 37). XLR8 Guard runs on Android 6.0 and newer.
+
+```sh
+./gradlew testDebugUnitTest assembleDebug
+```
+
+The debug APK is written to `app/build/outputs/apk/debug/`. Every push and pull request is tested and built by GitHub Actions, which uploads the APK as an artifact.
+
+Release builds are signed only when these environment variables are set; otherwise the release APK is unsigned:
+
+| Variable | Meaning |
+| --- | --- |
+| `RELEASE_STORE_FILE` | Path to the keystore |
+| `RELEASE_STORE_PASSWORD` | Keystore password |
+| `RELEASE_KEY_ALIAS` | Key alias |
+| `RELEASE_KEY_PASSWORD` | Key password |
+
+## Releases
+
+Signed APKs are published on the [Releases](https://github.com/XLR8Labs-io/xlr8-guard/releases) page. To make a release:
+
+1. In `app/build.gradle`, set `versionName` and raise `versionCode`. In `CHANGELOG.md`, add a heading for the new version above its changes.
+2. Commit, then push a tag named after the version, such as `v3.0.0`.
+
+The Release workflow checks that the tag matches `versionName`, builds and signs the APK, and publishes it with that version's changelog section. The signing key and its password are kept by the founders outside the repository, and in the repository secrets `RELEASE_KEYSTORE_BASE64`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS` and `RELEASE_KEY_PASSWORD`. Every release must be signed with this key: Android refuses an update signed with a different one.
+
+Every push also builds a debug APK; download it from the `app-debug` artifact of the Build workflow run.
+
+## Adding a new ad network
+
+If an app's ads are not removed, it probably uses an ad network XLR8 Guard does not know yet. Reverse-engineer the app to find the ad SDK's classes, then add a blocker by extending `Blocker`:
 
 ```java
-public abstract class Blocker {
-    /**
-     *
-     * @param packageName
-     * @param lpparam
-     * @param removeAd
-     * @return True if currrent handling app using this adnetwork. False otherwise.
-     */
-    abstract public boolean handleLoadPackage(final String packageName, XC_LoadPackage.LoadPackageParam lpparam, final boolean removeAd);
+public abstract class Blocker
+{
+    /** @return true if the current app uses this ad network */
+    abstract public boolean handleLoadPackage(final String packageName, XC_LoadPackage.LoadPackageParam lpparam);
+
     abstract public String getBanner();
+
     abstract public String getBannerPrefix();
-    public String getName() {
-        return getClass().getSimpleName();
+}
+```
+
+`handleLoadPackage` does **API based blocking**: use `ApiBlocking.removeBanner` to block a banner's load call and collapse the banner view, and `ApiBlocking.blockAdFunction` to block other ad calls. `getBanner` and `getBannerPrefix` drive **name based blocking**; return `null` to opt out.
+
+For example, `GoogleAdmob`:
+
+```java
+public class GoogleAdmob extends Blocker
+{
+    private static final String BANNER = "com.google.ads.AdView";
+    private static final String BANNER_PREFIX = "com.google.ads";
+    private static final String INTER_ADS = "com.google.ads.InterstitialAd";
+    private static final String AD_LOADER = "com.google.android.ads.AdLoader";
+
+    public boolean handleLoadPackage(final String packageName, LoadPackageParam lpparam)
+    {
+        boolean result = ApiBlocking.removeBanner(packageName, BANNER, "loadAd", lpparam);
+        result |= ApiBlocking.blockAdFunction(packageName, INTER_ADS, "loadAd", lpparam);
+        result |= ApiBlocking.blockAdFunction(packageName, INTER_ADS, "show", lpparam);
+        result |= ApiBlocking.blockAdFunction(packageName, AD_LOADER, "loadAd", lpparam);
+        return result;
     }
+
+    @Override
+    public String getBannerPrefix() { return BANNER_PREFIX; }
+
+    @Override
+    public String getBanner() { return BANNER; }
 }
 ```
 
-You can implement a ad network blocker by extending `Blocker` class. Method `handleLoadPackage` is used for **API based blocking** to intercept api call for loading ads from adview. You can leverage `ApiBlocking.removeBanner` and `ApiBlocking.blockAdFunction` to remove banner view and block ad functions. Method `getBanner` and `getBannerPrefix` are used for **Name based blocking**. You can opt to return `null` and name based blocking will not be triggered.
+Then register the new blocker in the `blockers` array in `Main`. Name blocking credits the first blocker whose prefix matches, so a blocker with a more specific prefix (`com.google.android.gms.ads.doubleclick`) must come before a broader one (`com.google.android.gms.ads`). `BlockerOrderTest` fails if it does not.
 
-```java
-public class Flurry extends Blocker {
+`removeBanner` and `blockAdFunction` hook every overload of the method, including ones the class inherits from the SDK's own superclasses, so name the public ad class rather than its internal base class.
 
-  public static final String BANNER = "com.flurry.android.FlurryAds";
-  public static final String BANNER_PREFIX = "com.flurry.android";
+If the app waits for a load result, block the load with `ApiBlocking.blockAdLoad` and pass a `LoadFailure` that calls the SDK's own "no fill" callback; otherwise a button that offers a reward for watching an ad can spin forever. `LevelPlay`, `UnityAds` and `Vungle` show the three ways an SDK hands over its listener: through a setter, as a method argument, or through a getter on the ad.
 
-  public static final String NATIVE_AD = "com.flurry.android.ads.FlurryAdNative";
+## Credits
 
-	@Override
-	public String getBannerPrefix() {
-		return BANNER_PREFIX;
-	}
-
-	@Override
-	public String getBanner() {
-		return BANNER;
-	}
-	public boolean handleLoadPackage(final String packageName, LoadPackageParam lpparam, final boolean removeAd) {
-    boolean result = false;
-    result |= ApiBlocking.removeBanner(packageName, BANNER, "displayAd", lpparam, removeAd);
-    result |= ApiBlocking.blockAdFunction(packageName, BANNER, "fetchAd", lpparam, removeAd);
-    result |= ApiBlocking.blockAdFunction(packageName, NATIVE_AD, "fetchAd", lpparam, removeAd);
-		return result;
-	}
-}
-```
-
-```java
-public static Blocker[] blockers = {
-        /* Popular adnetwork */
-        new Ad2iction(), new Adbert(), new Adfurikun(), new AdMarvel(), new Admob(), new AdmobGms(), new Amazon(),
-        new Amobee(), new AppBrain(), new Bonzai(), new Chartboost(), new Domob(), new Facebook(), new Flurry(),
-        new GmsDoubleClick(), new Hodo(), new ImpAct(), new Inmobi(), new Intowow(), new KuAd(), new mAdserve(),
-        new Madvertise(), new MasAd(), new MdotM(), new Millennial(), new Mobclix(), new MoPub(), new Nend(),
-        new Og(), new Onelouder(), new OpenX(), new SmartAdserver(), new Smarti(), new Startapp(), new Tapfortap(),
-        new TWMads(), new UnityAds(), new Vpadn(), new Vpon(), new Waystorm(), new Yahoo()
-};
-```
-
-Above is a classic example. After you complete the new blocker, you have to remember to add it to the `blockers` array at the `Main` class to activiate the new blocker.
-
-## Contributors
-***Your name will be listed here if you contribute some significant changes into the project.***
+XLR8 Guard builds on MinMinGuard and the work of its contributors:
 
 - FatMinMin
 - [MSkjel](https://github.com/MSkjel)
-- [skyguy126](https://github.com/skyguy126) 
+- [skyguy126](https://github.com/skyguy126)
 - [pyler](https://github.com/pylerSM)
 
-## Legal and Licensing
-MinMinGuard is licensed under the [GPL-3.0 license](LICENSE).
+Several blocking fixes follow bugs first found in [MinMinGuard-next](https://github.com/Ilham311/MinMinGuard-next) by Ilham311.
+
+## License
+
+XLR8 Guard, like MinMinGuard, is licensed under the [GPL-3.0 license](LICENSE).

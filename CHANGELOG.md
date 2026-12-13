@@ -1,0 +1,30 @@
+# Changelog
+
+## 3.0.0
+
+The first release of XLR8 Guard.
+
+- Cleaned apps can look up addresses with AdGuard, NextDNS or another DNS over HTTPS provider instead of the phone's DNS. Choose one under Settings, DNS for cleaned apps. It covers lookups made by the app's own code, which include most ad SDKs. Web pages and game engines inside the app still use the phone's DNS. If the provider can't be reached, the app keeps working on the phone's DNS.
+- URL filtering can now leave sites alone. List them under Settings, URL filtering exceptions: pages from those sites are never blocked or treated as ads. Use it when filtering breaks a site, such as road.com, whose name contains the ad address ad.com.
+- XLR8 Guard has its own icon: a shield with a lightning bolt, in our green. It also follows Android 13's themed icons.
+- XLR8 Guard has a new look built on Material 3. It follows the phone's light or dark setting, or you can pick one under Settings.
+- One menu now chooses where ads are blocked: all apps, selected apps, or all apps except selected ones. Every switch means "block ads in this app", in every mode.
+- Tapping an app opens its details, with a Restart app button. Restarting an app used to need a tap on its icon, which nothing explained.
+- The welcome screens are gone; they showed screenshots of the old app. So are two settings that did nothing: crash reports, which were removed earlier, and debug info.
+- XLR8 Guard now needs Android 6.0 or newer; LSPosed itself needs 8.1. Its libraries are current again.
+- An app's ad networks are now all listed. A network whose name starts like another one's, such as AdMob after Ad Manager, was left out before.
+- Each blocked ad is now counted once. Before, the count also went up every time an app retried a blocked ad or checked whether one was ready, so a game left open could climb by hundreds.
+- Full-screen ads from current Google AdMob and Ad Manager (interstitial, rewarded, rewarded interstitial and app-open) are now blocked; before, only banners were. AppLovin MAX app-open ads are now blocked too, and MAX banners collapse instead of leaving a blank strip.
+- Apps using AdMob or AppLovin MAX are now told no ad was available when one is blocked, like LevelPlay, Unity Ads and Vungle apps.
+- When XLR8 Guard blocks a LevelPlay, Unity Ads or Vungle ad, the app is now told no ad was available. Buttons that offer a reward for watching an ad stop waiting instead of spinning.
+- Apps and games that get their ads through ironSource LevelPlay, or show them with current Unity Ads or Vungle, no longer show those ads. Before, these SDKs were not blocked at all. Tested on a game using LevelPlay with Unity Ads 4.22 and Vungle 7.8.
+- Ads that load through a method the ad class inherits, such as Google AdMob banners, are now blocked. Before, one abstract method in an ad SDK could also stop every other block for that SDK from being set up.
+- Apps that skip part of the usual startup are now covered too; some were never blocked at all.
+- Google Ad Manager ads are now counted as Ad Manager rather than AdMob in blocking statistics, and KuAd and Waystorm, which are the same SDK, are counted once as Waystorm.
+- Cleaned apps no longer get permission to see every app on the device. They can see XLR8 Guard and nothing else, and turning XLR8 Guard on for an app no longer needs a reboot.
+- MinMinGuard is now XLR8 Guard, with its own app ID (`io.xlr8labs.guard`). It installs alongside MinMinGuard rather than over it, so per-app settings start fresh.
+- WebView ad filtering works again on LSPosed. The ad host list was never loaded there, so the option did nothing.
+- The empty space around removed ads now closes up on LSPosed too; before, only the ad itself was hidden.
+- Apps can no longer write blocking statistics for other apps, and statistics no longer lose counts when several apps report at once.
+- The Donate menu item is gone, and About opens the XLR8 Guard repository.
+- The project builds with current Android tooling, and every push is built by GitHub Actions.
