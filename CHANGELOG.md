@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.1.0
 
 - An app that carries Google Play's anti-tamper protection now says so on its page. These apps close a second after starting whenever XLR8 Guard has them in its LSPosed scope, even with blocking switched off for them, because the check is part of the app. The page says to take the app out of XLR8 Guard's scope and restart the phone.
 - Tapping an app now opens a page for it: ads blocked in total and today, recent ad activity, every ad provider found and the addresses each one uses. It also shows full-screen ads that were allowed to play, and links opened by ads, including the small "i" button, under the provider that showed them.

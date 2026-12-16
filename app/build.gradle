@@ -30,8 +30,8 @@ android {
         // Kept at 29 on purpose: raising it changes runtime behaviour
         // (package visibility, exported components, prefs modes).
         targetSdk = 29
-        versionCode = 72
-        versionName = "3.0.0"
+        versionCode = 73
+        versionName = "3.1.0"
     }
 
     buildFeatures {
