@@ -39,6 +39,7 @@ import io.xlr8labs.guard.blocker.adnetwork.Avocarrot;
 import io.xlr8labs.guard.blocker.adnetwork.Bonzai;
 import io.xlr8labs.guard.blocker.adnetwork.Chartboost;
 import io.xlr8labs.guard.blocker.adnetwork.Clickforce;
+import io.xlr8labs.guard.blocker.adnetwork.CoinMarketCap;
 import io.xlr8labs.guard.blocker.adnetwork.Domob;
 import io.xlr8labs.guard.blocker.adnetwork.Facebook;
 import io.xlr8labs.guard.blocker.adnetwork.Flurry;
@@ -66,6 +67,7 @@ import io.xlr8labs.guard.blocker.adnetwork.SmartAdserver;
 import io.xlr8labs.guard.blocker.adnetwork.SourcekitMRAID;
 import io.xlr8labs.guard.blocker.adnetwork.Startapp;
 import io.xlr8labs.guard.blocker.adnetwork.TWMads;
+import io.xlr8labs.guard.blocker.adnetwork.TelegramSponsored;
 import io.xlr8labs.guard.blocker.adnetwork.Tapfortap;
 import io.xlr8labs.guard.blocker.adnetwork.UnityAds;
 import io.xlr8labs.guard.blocker.adnetwork.Vpadn;
@@ -93,6 +95,8 @@ public class Main implements IXposedHookZygoteInit, IXposedHookLoadPackage
             new Freewheel(), new Flurry(), new Hodo(), new Inmobi(), new Intowow(), new Ironsource(), new LevelPlay(), new mAdserve(), new Madvertise(),
             new MasAd(), new MdotM(), new Millennial(), new Mobclix(), new MobFox(), new MoPub(), new Nend(), new Og(), new Onelouder(), new OpenX(), new SmartAdserver(), new SourcekitMRAID(),
             new Startapp(), new Tapfortap(), new TWMads(), new UnityAds(), new Vpadn(), new Vpon(), new Vungle(), new Waystorm(), new Yandex(),
+            /* Ads an app serves itself */
+            new CoinMarketCap(), new TelegramSponsored(),
             /* Custom Mod*/
     };
 

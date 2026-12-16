@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Telegram no longer shows sponsored messages in channels, sponsored channels in search, or ads in videos. This also works in apps built on Telegram, such as Plus Messenger.
+- CoinMarketCap's own ads are gone: the banners on its screens and the ad shown when it opens. Its Buy button still lists exchanges as before.
+- The README now says what XLR8 Guard can't block: sponsored posts in the Facebook feed, and ads in Chrome and other browsers.
+
 ## 3.0.0
 
 The first release of XLR8 Guard.
