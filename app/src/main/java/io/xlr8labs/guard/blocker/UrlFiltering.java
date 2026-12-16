@@ -135,7 +135,7 @@ public final class UrlFiltering
 
         Util.log(packageName, "Detect " + packageName + " load from " + adPattern);
 
-        ViewBlocking.removeAdView(packageName, (View) param.thisObject);
+        ViewBlocking.removeAdView(packageName, (View) param.thisObject, null);
         param.setResult(new Object());
     }
 

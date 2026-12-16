@@ -6,7 +6,6 @@ import android.os.Build;
 
 import java.io.File;
 import java.util.Collections;
-import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import de.robv.android.xposed.IXposedHookLoadPackage;
@@ -122,8 +121,6 @@ public class Main implements IXposedHookZygoteInit, IXposedHookLoadPackage
         }
 
         UrlFiltering.modulePath = startupParam.modulePath;
-
-        Util.notifyWorker = Executors.newSingleThreadExecutor();
 
         if (xposedVersionCode < 93) {
             /* This doesn't work in LSPosed API >=93 because prefs are stored in a random directory

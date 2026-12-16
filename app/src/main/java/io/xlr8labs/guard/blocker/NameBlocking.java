@@ -77,7 +77,7 @@ public final class NameBlocking
 
         if (isAdView(view.getContext(), packageName, view))
         {
-            ViewBlocking.removeAdView(packageName, view);
+            ViewBlocking.removeAdView(packageName, view, view.getClass().getName());
             Util.log(packageName, "clearAdViewInLayout: " + view.getClass().getName());
         }
 
@@ -105,7 +105,7 @@ public final class NameBlocking
                 if (view != null && isAdView(view.getContext(), pkgName, view))
                 {
                     Util.log(pkgName, "NameBasedBlocking before addView: " + view.getClass().getName());
-                    ViewBlocking.removeAdView(pkgName, view);
+                    ViewBlocking.removeAdView(pkgName, view, view.getClass().getName());
                 }
             }
 
@@ -117,7 +117,7 @@ public final class NameBlocking
                 if (view != null && isAdView(view.getContext(), pkgName, view))
                 {
                     Util.log(pkgName, "NameBasedBlocking after addView: " + view.getClass().getName());
-                    ViewBlocking.removeAdView(pkgName, view);
+                    ViewBlocking.removeAdView(pkgName, view, view.getClass().getName());
                 }
             }
         });
