@@ -57,6 +57,8 @@
     <string name="dns_explanation">Cleaned apps look up addresses with this provider instead of the phone\'s DNS. Web pages and game engines inside them still use the phone\'s DNS. Apps pick up changes when they restart.</string>
     <string name="action_back">Back</string>
     <string name="page_block_ads">Block ads in this app</string>
+    <string name="page_protected_title">This app can\'t be cleaned</string>
+    <string name="page_protected_hint">It checks itself for changes and closes a second after starting whenever it is in XLR8 Guard\'s LSPosed scope, even with blocking switched off here. The check is part of the app, so XLR8 Guard can\'t prevent it. Remove the app from XLR8 Guard\'s scope in LSPosed Manager and restart your phone.</string>
     <string name="page_restart_hint">Restart the app to apply your changes.</string>
     <plurals name="page_totals">
         <item quantity="one">%1$d ad blocked · %2$d today</item>

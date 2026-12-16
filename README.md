@@ -31,7 +31,7 @@ XLR8 Guard is a fork of [MinMinGuard](https://github.com/chiehmin/MinMinGuard) b
 - Optional DNS over HTTPS for the apps it cleans: AdGuard, NextDNS or any https address.
 - Light, dark or system theme.
 
-It can't remove ads that arrive as ordinary content, like sponsored posts in the Facebook feed, or ads in web pages shown by Chrome and other browsers with their own engine. For browsers, Android's Private DNS setting with an ad-blocking provider such as `dns.adguard-dns.com` covers the whole phone.
+Some apps carry Google Play's anti-tamper protection and close a second after starting whenever they are in any LSPosed module's scope, whether or not XLR8 Guard does anything in them. XLR8 Guard marks those apps on their page; the only fix is to take them out of its scope. It can't remove ads that arrive as ordinary content, like sponsored posts in the Facebook feed, or ads in web pages shown by Chrome and other browsers with their own engine. For browsers, Android's Private DNS setting with an ad-blocking provider such as `dns.adguard-dns.com` covers the whole phone.
 
 ## How it works
 

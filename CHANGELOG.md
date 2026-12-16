@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- An app that carries Google Play's anti-tamper protection now says so on its page. These apps close a second after starting whenever XLR8 Guard has them in its LSPosed scope, even with blocking switched off for them, because the check is part of the app. The page says to take the app out of XLR8 Guard's scope and restart the phone.
 - Tapping an app now opens a page for it: ads blocked in total and today, recent ad activity, every ad provider found and the addresses each one uses. It also shows full-screen ads that were allowed to play, and links opened by ads, including the small "i" button, under the provider that showed them.
 - You can block or allow each ad provider and each address for one app. Choose "Chosen providers" to keep an app's ads and block only the providers you pick, such as one whose ads run too long in a game.
 - Apps XLR8 Guard cleans can no longer reach Pangle, Mintegral, Bigo Ads, Moloco or DT Exchange when all ads are blocked. XLR8 Guard had no way to stop these before; it now stops their address lookups. Choose "Chosen providers" on an app's page to let them through.

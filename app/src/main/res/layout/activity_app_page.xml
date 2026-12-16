@@ -60,6 +60,32 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <LinearLayout
+                    android:id="@+id/page_protected"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:background="?attr/colorErrorContainer"
+                    android:orientation="vertical"
+                    android:padding="16dp"
+                    android:visibility="gone">
+
+                <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/page_protected_title"
+                        android:textAppearance="?attr/textAppearanceTitleSmall"
+                        android:textColor="?attr/colorOnErrorContainer"/>
+
+                <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="@string/page_protected_hint"
+                        android:textAppearance="?attr/textAppearanceBodyMedium"
+                        android:textColor="?attr/colorOnErrorContainer"/>
+            </LinearLayout>
+
             <com.google.android.material.materialswitch.MaterialSwitch
                     android:id="@+id/page_block_switch"
                     android:layout_width="match_parent"

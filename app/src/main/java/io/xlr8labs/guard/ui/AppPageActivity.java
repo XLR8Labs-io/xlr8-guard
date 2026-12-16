@@ -3,6 +3,7 @@ package io.xlr8labs.guard.ui;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.os.Handler;
@@ -36,6 +37,7 @@ import io.xlr8labs.guard.providers.ProviderCatalogue;
 import io.xlr8labs.guard.providers.ProviderSettings;
 import io.xlr8labs.guard.stats.AppReport;
 import io.xlr8labs.guard.stats.StatsDatabase;
+import io.xlr8labs.guard.ui.models.IntegrityProtection;
 
 /**
  * One app's ad activity and the choices XLR8 Guard makes for it: which providers and addresses are blocked.
@@ -87,7 +89,9 @@ public class AppPageActivity extends AppCompatActivity
 
         try
         {
-            ((ImageView) findViewById(R.id.page_icon)).setImageDrawable(getPackageManager().getApplicationIcon(pkgName));
+            ApplicationInfo app = getPackageManager().getApplicationInfo(pkgName, 0);
+            ((ImageView) findViewById(R.id.page_icon)).setImageDrawable(getPackageManager().getApplicationIcon(app));
+            warnIfProtected(app);
         }
         catch (PackageManager.NameNotFoundException e)
         {
@@ -108,6 +112,30 @@ public class AppPageActivity extends AppCompatActivity
         MaterialSwitch urlFilter = findViewById(R.id.page_url_filter);
         urlFilter.setChecked(modPref.getBoolean(pkgName + "_url", false));
         urlFilter.setOnCheckedChangeListener((button, checked) -> changed(modPref.edit().putBoolean(pkgName + "_url", checked)));
+    }
+
+    /* Intents for two apps differ only in their extras, so Android can hand one to the page showing the other */
+    @Override
+    protected void onNewIntent(Intent intent)
+    {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        recreate();
+    }
+
+    /* Reading the app's APKs takes long enough to be worth keeping off the main thread */
+    private void warnIfProtected(final ApplicationInfo app)
+    {
+        loader.execute(() ->
+        {
+            final boolean protectedApp = IntegrityProtection.isProtected(app);
+
+            mainHandler.post(() ->
+            {
+                if (!isDestroyed() && protectedApp)
+                    findViewById(R.id.page_protected).setVisibility(View.VISIBLE);
+            });
+        });
     }
 
     @Override
