@@ -7,23 +7,15 @@ import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers.ClassNotFoundError;
 import de.robv.android.xposed.callbacks.XC_LoadPackage.LoadPackageParam;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
 import java.io.UnsupportedEncodingException;
 import java.net.URLDecoder;
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.Set;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
 
 import static de.robv.android.xposed.XposedHelpers.findClass;
 
 public final class UrlFiltering
 {
     /* Ad host lists bundled in the module APK, one pattern per line */
-    private static final String[] PATTERN_ASSETS = {"assets/host/output_file", "assets/host/mmg_pattern"};
 
     /* Set from initZygote: path of the module APK */
     public static String modulePath;
@@ -35,7 +27,7 @@ public final class UrlFiltering
 
     public static void removeWebViewAds(final String packageName, LoadPackageParam lpparam, Set<String> exceptions)
     {
-        final Set<String> patterns = loadPatterns(packageName);
+        final Set<String> patterns = AdHostList.readPatterns(modulePath);
 
         if (patterns.isEmpty())
         {
@@ -86,46 +78,6 @@ public final class UrlFiltering
         }
     }
 
-    /* Read the pattern assets straight from the module APK (a zip), independent of the Xposed resources API */
-    private static Set<String> loadPatterns(String packageName)
-    {
-        if (modulePath == null)
-            return Collections.emptySet();
-
-        Set<String> patterns = new HashSet<>();
-
-        try (ZipFile apk = new ZipFile(modulePath))
-        {
-            for (String asset : PATTERN_ASSETS)
-            {
-                ZipEntry entry = apk.getEntry(asset);
-
-                if (entry == null)
-                    continue;
-
-                try (BufferedReader reader = new BufferedReader(new InputStreamReader(apk.getInputStream(entry), "UTF-8")))
-                {
-                    String line;
-
-                    while ((line = reader.readLine()) != null)
-                    {
-                        line = line.trim();
-
-                        // An empty pattern would match every url
-                        if (!line.isEmpty())
-                            patterns.add(line);
-                    }
-                }
-            }
-        }
-        catch (IOException e)
-        {
-            Util.log(packageName, "Failed to load ad url patterns: " + e);
-        }
-
-        return patterns;
-    }
-
     private static void urlFiltering(String url, String data, MethodHookParam param, String packageName, AdUrlMatcher matcher)
     {
         String adPattern = matcher.findAdPattern(decode(url), decode(data));
@@ -135,7 +87,7 @@ public final class UrlFiltering
 
         Util.log(packageName, "Detect " + packageName + " load from " + adPattern);
 
-        ViewBlocking.removeAdView(packageName, (View) param.thisObject);
+        ViewBlocking.removeAdView(packageName, (View) param.thisObject, null);
         param.setResult(new Object());
     }
 

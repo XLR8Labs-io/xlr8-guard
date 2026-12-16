@@ -187,4 +187,10 @@ public class DohResolverTest
         }
         return line.toString();
     }
+
+    @Test
+    public void providerHostIsLowerCase() throws IOException
+    {
+        assertEquals("dns.example.com", new DohResolver(new URL("https://DNS.Example.com/dns-query")).providerHost());
+    }
 }

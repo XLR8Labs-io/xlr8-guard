@@ -3,9 +3,19 @@ package io.xlr8labs.guard;
 import android.content.ContentProvider;
 import android.content.ContentValues;
 import android.database.Cursor;
+import android.database.MatrixCursor;
 import android.net.Uri;
 import android.os.Binder;
+
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+import io.xlr8labs.guard.providers.AdEvent;
+import io.xlr8labs.guard.providers.EventValidation;
 import io.xlr8labs.guard.stats.StatsDatabase;
 
 public class GuardProvider extends ContentProvider
@@ -17,11 +27,19 @@ public class GuardProvider extends ContentProvider
         return true;
     }
 
+    /* An app reads back the hosts it has already credited to providers, and only its own */
     @Nullable
     @Override
     public Cursor query(Uri uri, String[] projection, String selection, String[] selectionArgs, String sortOrder)
     {
-        return null;
+        if (!"hosts".equals(uri.getLastPathSegment()) || selectionArgs == null || selectionArgs.length == 0 || !isCallerPackage(selectionArgs[0]))
+            return null;
+
+        MatrixCursor cursor = new MatrixCursor(new String[]{Common.KEY_HOST, Common.KEY_PROVIDER});
+        for (Map.Entry<String, String> host : StatsDatabase.get(getContext()).readHostProviders(selectionArgs[0]).entrySet())
+            cursor.addRow(new Object[]{host.getKey(), host.getValue()});
+
+        return cursor;
     }
 
     @Nullable
@@ -64,12 +82,60 @@ public class GuardProvider extends ContentProvider
     public int update(Uri uri, ContentValues values, String selection, String[] selectionArgs)
     {
         String pkgName = values == null ? null : values.getAsString(Common.KEY_PKG_NAME);
+        String network = values == null ? null : values.getAsString(Common.KEY_NETWORK);
 
+        if (pkgName == null || network == null || !isCallerPackage(pkgName))
+            return 0;
+
+        StatsDatabase.get(getContext()).recordNetwork(pkgName, network);
+        return 1;
+    }
+
+    /* A batch of ad activity from one app: refused whole if any row names another app, and rows that are not
+       well formed are skipped */
+    @Override
+    public int bulkInsert(@NonNull Uri uri, @NonNull ContentValues[] rows)
+    {
+        if (!"events".equals(uri.getLastPathSegment()) || rows.length == 0)
+            return 0;
+
+        String pkgName = rows[0].getAsString(Common.KEY_PKG_NAME);
         if (pkgName == null || !isCallerPackage(pkgName))
             return 0;
 
-        StatsDatabase.get(getContext()).record(pkgName, values.getAsString(Common.KEY_NETWORK), values.getAsInteger(Common.KEY_BLOCK_NUM));
+        List<AdEvent> events = new ArrayList<>(rows.length);
+        for (ContentValues row : rows)
+        {
+            if (!pkgName.equals(row.getAsString(Common.KEY_PKG_NAME)))
+                return 0;
 
-        return 1;
+            AdEvent event = toEvent(row);
+            if (event != null)
+                events.add(event);
+        }
+
+        StatsDatabase.get(getContext()).recordEvents(pkgName, events);
+        return events.size();
+    }
+
+    private static AdEvent toEvent(ContentValues row)
+    {
+        Long time = row.getAsLong(Common.KEY_TIME);
+        Integer count = row.getAsInteger(Common.KEY_COUNT);
+
+        if (time == null || count == null)
+            return null;
+
+        try
+        {
+            AdEvent event = new AdEvent(AdEvent.Kind.valueOf(row.getAsString(Common.KEY_KIND)), row.getAsString(Common.KEY_PROVIDER),
+                    row.getAsString(Common.KEY_DETAIL), time, count);
+
+            return EventValidation.isValid(event) ? event : null;
+        }
+        catch (IllegalArgumentException | NullPointerException e)
+        {
+            return null;
+        }
     }
 }

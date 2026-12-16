@@ -5,9 +5,12 @@ import android.view.ViewGroup;
 
 public class ViewBlocking
 {
-    public static void removeAdView(String packageName, View view)
+    /**
+     * @param adClass the ad class that was matched, which credits the block to its provider; null if none
+     */
+    public static void removeAdView(String packageName, View view, String adClass)
     {
-        Util.countBlockedAd(view.getContext(), packageName, view, null, null);
+        Util.countBlockedAd(packageName, view, adClass, null);
         removeAdView(packageName, view, true, 51);
     }
 

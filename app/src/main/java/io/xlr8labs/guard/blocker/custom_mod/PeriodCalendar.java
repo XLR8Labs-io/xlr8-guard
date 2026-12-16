@@ -35,7 +35,7 @@ final class PeriodCalendar
 
                 View ad = liparam.view.findViewById(liparam.res.getIdentifier("native_layout", "id", pkgName));
 
-                ViewBlocking.removeAdView(pkgName, ad);
+                ViewBlocking.removeAdView(pkgName, ad, null);
             }
         });
     }

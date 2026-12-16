@@ -33,7 +33,7 @@ public class Og extends Blocker
                     {
                         Util.log(packageName, "Detect og AdWebView loadUrl in " + packageName);
                         param.setResult(new Object());
-                        ViewBlocking.removeAdView(packageName, (View) param.thisObject);
+                        ViewBlocking.removeAdView(packageName, (View) param.thisObject, adView.getName());
                     }
                 }
             });

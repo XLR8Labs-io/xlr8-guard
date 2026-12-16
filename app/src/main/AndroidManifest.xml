@@ -23,6 +23,10 @@
             </intent-filter>
         </activity>
 
+        <activity
+                android:name=".ui.AppPageActivity"
+                android:exported="false"/>
+
         <provider
                 android:name=".GuardProvider"
                 android:authorities="io.xlr8labs.guard"

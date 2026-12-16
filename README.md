@@ -23,11 +23,15 @@ XLR8 Guard is a fork of [MinMinGuard](https://github.com/chiehmin/MinMinGuard) b
 
 - Blocks ads from current ad SDKs (ironSource LevelPlay, Unity Ads, Vungle, Google AdMob and Ad Manager, AppLovin MAX) and many older networks. The app is told no ad was available, so it doesn't sit waiting for one.
 - Closes up the space a removed ad leaves.
+- Also hides ads some apps serve themselves: CoinMarketCap's banners and launch ad, and sponsored messages in Telegram and apps built on it, such as Plus Messenger.
 - Cleans all apps, only the apps you choose, or all apps except the ones you choose.
-- Shows which ad networks each app uses and how many ads were blocked.
+- Gives each app its own page: ads blocked, full-screen ads shown, links opened by ads (such as the "i" button), every ad provider found and the addresses each one uses.
+- Blocks or allows each provider and each address per app. An app can block every provider, or only the ones you pick, so a game can keep the rewarded ads you want and drop a provider whose ads run too long.
 - Optional URL filtering for ads in an app's web pages, with exceptions for sites it breaks.
 - Optional DNS over HTTPS for the apps it cleans: AdGuard, NextDNS or any https address.
 - Light, dark or system theme.
+
+Some apps carry Google Play's anti-tamper protection and close a second after starting whenever they are in any LSPosed module's scope, whether or not XLR8 Guard does anything in them. XLR8 Guard marks those apps on their page; the only fix is to take them out of its scope. It can't remove ads that arrive as ordinary content, like sponsored posts in the Facebook feed, or ads in web pages shown by Chrome and other browsers with their own engine. For browsers, Android's Private DNS setting with an ad-blocking provider such as `dns.adguard-dns.com` covers the whole phone.
 
 ## How it works
 
@@ -35,7 +39,9 @@ For every app it is enabled for (all apps, selected apps, or all apps except sel
 
 - **API blocking**: each class in `blocker/adnetwork` hooks one ad SDK's load/show calls and turns them into no-ops.
 - **Name blocking**: views whose class matches a known ad SDK are collapsed when they are added or inflated.
+- **App-served ads**: some apps run their own ads instead of an ad SDK. `CoinMarketCap` blocks that app's ad views and its launch ad; `TelegramSponsored` answers Telegram's requests for sponsored content with Telegram's own empty reply, in its network layer, whose names official builds keep.
 - **URL filtering** (per app, opt-in): WebView loads matching the bundled ad host list are blocked.
+- **Ad activity and per-app choices**: `providers/ProviderCatalogue` names each ad provider by its code packages. Blocks are credited to the provider whose class was blocked; a provider's own activity starting is a shown ad; a link opened with a provider's code on the stack is an ad tap. Address lookups are credited the same way, or by a host already credited, and the hosts it records are only ad hosts. A provider the user allows is not hooked; one without a blocker is stopped by failing its lookups. Hooked apps send this to `GuardProvider` in batches; it only accepts an app's reports about itself.
 - **DNS** (opt-in, Settings): lookups the app makes through Java's `InetAddress`, which covers OkHttp, `HttpURLConnection` and most ad SDKs, go to a DNS over HTTPS provider (AdGuard, NextDNS or any https address) instead of the phone's DNS. Names the provider blocks fail to resolve. WebView and native code still use the phone's DNS, and if the provider can't be reached, lookups fall back to it.
 
 Blocked ads are collapsed together with any small parent container, so no empty space is left.

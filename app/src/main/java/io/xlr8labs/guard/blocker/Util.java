@@ -17,20 +17,21 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutorService;
 
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
 import io.xlr8labs.guard.BuildConfig;
 import io.xlr8labs.guard.Common;
+import io.xlr8labs.guard.providers.AdEvent;
+import io.xlr8labs.guard.providers.EventReporter;
+import io.xlr8labs.guard.providers.Provider;
+import io.xlr8labs.guard.providers.ProviderCatalogue;
 
 public final class Util
 {
     // change it to false for release build
     public static boolean DEBUG = BuildConfig.DEBUG;
-
-    public static ExecutorService notifyWorker;
 
     // Blockers that walk to the same SDK superclass would otherwise hook its methods twice and answer the app twice
     private static final Set<Method> hookedMethods = Collections.newSetFromMap(new ConcurrentHashMap<Method, Boolean>());
@@ -97,7 +98,7 @@ public final class Util
                 try
                 {
                     ContentResolver resolver = context.getContentResolver();
-                    Uri uri = Uri.parse("content://io.xlr8labs.guard/");
+                    Uri uri = Uri.parse(Common.URI_STATS);
                     ContentValues values = new ContentValues();
 
                     values.put(Common.KEY_PKG_NAME, pkgName);
@@ -115,46 +116,24 @@ public final class Util
     private static final BlockedAdCounter blockedAdCounter = new BlockedAdCounter();
 
     /**
-     * Counts a blocked ad, once per ad object, or per ad unit for static calls (site names the hooked method).
+     * Counts a blocked ad, once per ad object, or per ad unit for static calls. The site names the ad class,
+     * optionally followed by "#" and the hooked method, and decides which provider the block is credited to.
      */
-    public static void countBlockedAd(Context context, String pkgName, Object receiver, String site, Object[] args)
+    public static void countBlockedAd(String pkgName, Object receiver, String site, Object[] args)
     {
-        if (blockedAdCounter.isNewAd(receiver, site, args))
-            notifyRemoveAdView(context, pkgName, 1);
+        if (!blockedAdCounter.isNewAd(receiver, site, args))
+            return;
+
+        EventReporter.report(ProviderCatalogue.blockedEvent(site, System.currentTimeMillis()));
     }
 
-    public static void notifyRemoveAdView(final Context context, final String pkgName, final int blockNum)
+    /**
+     * Counts a blocked address once per app session, since apps retry a lookup that fails.
+     */
+    public static void countBlockedLookup(String host, Provider provider)
     {
-        final Context mContext;
-
-        if (context == null)
-            mContext = getCurrentApplication();
-        else
-            mContext = context;
-
-        Runnable task = new Runnable()
-        {
-            @Override
-            public void run()
-            {
-                try
-                {
-                    ContentResolver resolver = mContext.getContentResolver();
-                    Uri uri = Uri.parse("content://io.xlr8labs.guard/");
-                    ContentValues values = new ContentValues();
-
-                    values.put(Common.KEY_PKG_NAME, pkgName);
-                    values.put(Common.KEY_BLOCK_NUM, blockNum);
-                    resolver.update(uri, values, null, null);
-                }
-                catch (Exception e)
-                {
-                    e.printStackTrace();
-                }
-            }
-        };
-
-        notifyWorker.submit(task);
+        if (blockedAdCounter.isNewAd(null, "lookup", new Object[]{host}))
+            EventReporter.report(new AdEvent(AdEvent.Kind.BLOCKED, provider == null ? null : provider.id, host, System.currentTimeMillis(), 1));
     }
 
     /**

@@ -15,6 +15,7 @@ import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.XposedHelpers.ClassNotFoundError;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 import io.xlr8labs.guard.Main;
+import io.xlr8labs.guard.providers.ProviderSettings;
 
 /**
  * Created by fatminmin on 2015/10/27.
@@ -39,13 +40,18 @@ public final class ApiBlocking
     // Keyed weakly by ad object; listeners are held weakly too because they often reference the ad
     private static final Map<Object, WeakReference<Object>> listeners = Collections.synchronizedMap(new WeakHashMap<Object, WeakReference<Object>>());
 
-    public static void handle(final String packageName, final XC_LoadPackage.LoadPackageParam lpparam, final Context context)
+    public static void handle(final String packageName, final XC_LoadPackage.LoadPackageParam lpparam, final Context context, ProviderSettings settings)
     {
         for (Blocker blocker : Main.blockers)
         {
             try
             {
                 String name = blocker.getClass().getSimpleName();
+
+                // An allowed provider is not hooked at all, so its ads load and show as the app intends
+                if (!settings.runsBlocker(name))
+                    continue;
+
                 boolean result = blocker.handleLoadPackage(packageName, lpparam);
 
                 if (result)
@@ -81,7 +87,7 @@ public final class ApiBlocking
 
                     Util.log(packageName, debugMsg);
 
-                    ViewBlocking.removeAdView(packageName, (View) param.thisObject);
+                    ViewBlocking.removeAdView(packageName, (View) param.thisObject, bannerClass);
 
                     param.setResult(result);
                 }
@@ -112,7 +118,7 @@ public final class ApiBlocking
                 protected void beforeHookedMethod(final MethodHookParam param)
                 {
                     Util.log(packageName, String.format("blockAdLoad: Detect %s %s in %s", adClass, adFunc, packageName));
-                    Util.countBlockedAd(null, packageName, param.thisObject, adClass + "#" + adFunc, param.args);
+                    Util.countBlockedAd(packageName, param.thisObject, adClass + "#" + adFunc, param.args);
 
                     param.setResult(null);
 
@@ -205,7 +211,7 @@ public final class ApiBlocking
                     String debugMsg = String.format("blockAdFunction: Detect %s %s in %s", adClass, adFunc, packageName);
 
                     Util.log(packageName, debugMsg);
-                    Util.countBlockedAd(null, packageName, param.thisObject, adClass + "#" + adFunc, param.args);
+                    Util.countBlockedAd(packageName, param.thisObject, adClass + "#" + adFunc, param.args);
 
                     param.setResult(new Object());
                 }
@@ -237,7 +243,7 @@ public final class ApiBlocking
 
                     Util.log(packageName, debugMsg);
 
-                    Util.countBlockedAd(null, packageName, param.thisObject, adClass + "#" + adFunc, param.args);
+                    Util.countBlockedAd(packageName, param.thisObject, adClass + "#" + adFunc, param.args);
 
                     param.setResult(new Object());
                 }
@@ -269,7 +275,7 @@ public final class ApiBlocking
 
                     Util.log(packageName, debugMsg);
 
-                    Util.countBlockedAd(null, packageName, param.thisObject, adClass + "#" + adFunc, param.args);
+                    Util.countBlockedAd(packageName, param.thisObject, adClass + "#" + adFunc, param.args);
 
                     param.setResult(new Object());
                 }
@@ -301,7 +307,7 @@ public final class ApiBlocking
 
                     Util.log(packageName, debugMsg);
 
-                    Util.countBlockedAd(null, packageName, param.thisObject, adClass + "#" + adFunc, param.args);
+                    Util.countBlockedAd(packageName, param.thisObject, adClass + "#" + adFunc, param.args);
 
                     param.setResult(new Object());
                 }
@@ -334,7 +340,7 @@ public final class ApiBlocking
 
                     Util.log(packageName, debugMsg);
 
-                    Util.countBlockedAd(null, packageName, param.thisObject, adClass + "#" + adFunc, param.args);
+                    Util.countBlockedAd(packageName, param.thisObject, adClass + "#" + adFunc, param.args);
 
                     param.setResult(result);
                 }
@@ -368,7 +374,7 @@ public final class ApiBlocking
 
                     Util.log(packageName, debugMsg);
 
-                    Util.countBlockedAd(null, packageName, param.thisObject, adClass + "#" + adFunc, param.args);
+                    Util.countBlockedAd(packageName, param.thisObject, adClass + "#" + adFunc, param.args);
 
                     param.setResult(result);
                 }
@@ -402,7 +408,7 @@ public final class ApiBlocking
 
                     Util.log(packageName, debugMsg);
 
-                    Util.countBlockedAd(null, packageName, param.thisObject, adClass + "#" + adFunc, param.args);
+                    Util.countBlockedAd(packageName, param.thisObject, adClass + "#" + adFunc, param.args);
 
                     param.setResult(result);
                 }
