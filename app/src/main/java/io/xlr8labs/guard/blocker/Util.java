@@ -132,6 +132,15 @@ public final class Util
     }
 
     /**
+     * Counts a blocked address once per app session, since apps retry a lookup that fails.
+     */
+    public static void countBlockedLookup(String host, Provider provider)
+    {
+        if (blockedAdCounter.isNewAd(null, "lookup", new Object[]{host}))
+            EventReporter.report(new AdEvent(AdEvent.Kind.BLOCKED, provider == null ? null : provider.id, host, System.currentTimeMillis(), 1));
+    }
+
+    /**
      * Hooks every overload of {@code method} on {@code className}, including ones it inherits from the
      * SDK's own superclasses (e.g. AdView#loadAd lives in BaseAdView). XposedBridge.hookAllMethods only
      * sees declared methods and throws on the first abstract one, leaving the remaining overloads unhooked.

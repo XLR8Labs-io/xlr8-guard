@@ -16,6 +16,7 @@ import de.robv.android.xposed.XSharedPreferences;
 import de.robv.android.xposed.XposedBridge;
 import de.robv.android.xposed.XposedHelpers;
 import de.robv.android.xposed.callbacks.XC_LoadPackage.LoadPackageParam;
+import io.xlr8labs.guard.blocker.AdHostList;
 import io.xlr8labs.guard.blocker.ApiBlocking;
 import io.xlr8labs.guard.blocker.Blocker;
 import io.xlr8labs.guard.blocker.NameBlocking;
@@ -75,7 +76,10 @@ import io.xlr8labs.guard.blocker.adnetwork.Vungle;
 import io.xlr8labs.guard.blocker.adnetwork.Waystorm;
 import io.xlr8labs.guard.blocker.adnetwork.Yandex;
 import io.xlr8labs.guard.blocker.adnetwork.mAdserve;
-import io.xlr8labs.guard.dns.AppDns;
+import io.xlr8labs.guard.dns.LookupHook;
+import io.xlr8labs.guard.providers.AdActivityWatcher;
+import io.xlr8labs.guard.providers.EventReporter;
+import io.xlr8labs.guard.providers.ProviderSettings;
 import io.xlr8labs.guard.blocker.custom_mod.NextMedia;
 import io.xlr8labs.guard.blocker.custom_mod.OneWeather;
 import io.xlr8labs.guard.blocker.custom_mod.Viafree;
@@ -151,12 +155,18 @@ public class Main implements IXposedHookZygoteInit, IXposedHookLoadPackage
             ModuleVisibility.hook(lpparam.classLoader, pref);
         }
 
+        // Read once, so every hook in this app works from the same choices
+        final ProviderSettings settings = !lpparam.packageName.equals("android") && !lpparam.packageName.equals(MY_PACKAGE_NAME)
+                && Common.isBlockingEnabled(pref, lpparam.packageName) ? ProviderSettings.read(pref, lpparam.packageName) : null;
+
         // Installed here rather than with the other blocking, because content providers start before the
         // Application and their SDKs already look up ad servers
-        if (lpparam.isFirstApplication && !lpparam.packageName.equals("android") && !lpparam.packageName.equals(MY_PACKAGE_NAME)
-                && Common.isBlockingEnabled(pref, lpparam.packageName))
+        if (settings != null && lpparam.isFirstApplication)
         {
-            AppDns.install(lpparam.packageName, pref.getString(Common.KEY_DNS_URL, ""));
+            EventReporter.init(lpparam.packageName);
+            AdHostList.loadAsync(UrlFiltering.modulePath);
+            LookupHook.install(lpparam.packageName, settings, pref.getString(Common.KEY_DNS_URL, ""));
+            AdActivityWatcher.install(lpparam.packageName, lpparam.classLoader);
         }
 
         // Instrumentation is the path every app takes; Application.onCreate is the fallback for apps that
@@ -170,7 +180,7 @@ public class Main implements IXposedHookZygoteInit, IXposedHookLoadPackage
             protected void beforeHookedMethod(MethodHookParam param)
             {
                 if (!blockingInstalled.getAndSet(true))
-                    installBlocking((Application) param.args[0], lpparam);
+                    installBlocking((Application) param.args[0], lpparam, settings);
             }
         });
 
@@ -180,26 +190,26 @@ public class Main implements IXposedHookZygoteInit, IXposedHookLoadPackage
             protected void afterHookedMethod(MethodHookParam param)
             {
                 if (!blockingInstalled.getAndSet(true))
-                    installBlocking((Application) param.thisObject, lpparam);
+                    installBlocking((Application) param.thisObject, lpparam, settings);
             }
         });
     }
 
-    private void installBlocking(Application app, LoadPackageParam lpparam)
+    private void installBlocking(Application app, LoadPackageParam lpparam, ProviderSettings settings)
     {
         final String packageName = lpparam.packageName;
 
-        if (!Common.isBlockingEnabled(pref, packageName))
+        if (settings == null)
             return;
 
         Util.log(packageName, "is enabled for XLR8 Guard");
 
         // Api based blocking
-        ApiBlocking.handle(packageName, lpparam, app);
+        ApiBlocking.handle(packageName, lpparam, app, settings);
         appSpecific(packageName, lpparam);
 
         // Name based blocking
-        NameBlocking.nameBasedBlocking(packageName, lpparam);
+        NameBlocking.nameBasedBlocking(packageName, lpparam, settings);
 
         // url filtering
         if (pref.getBoolean(packageName + "_url", false))

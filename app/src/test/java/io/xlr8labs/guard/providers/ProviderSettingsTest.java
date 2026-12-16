@@ -40,4 +40,15 @@ public class ProviderSettingsTest
         assertFalse(settings.isHostBlocked("notvungle.com"));
         assertFalse(settings.isHostBlocked("vungle.com.evil.net"));
     }
+
+    @Test
+    public void allowingGoogleStopsEveryGoogleBlocker()
+    {
+        ProviderSettings settings = new ProviderSettings(true, Collections.singleton("google"), NONE);
+
+        assertFalse(settings.runsBlocker("GoogleGms"));
+        assertFalse(settings.runsBlocker("GoogleAdmob"));
+        assertFalse(settings.runsBlocker("GoogleGmsDoubleClick"));
+        assertTrue(settings.runsBlocker("Vungle"));
+    }
 }

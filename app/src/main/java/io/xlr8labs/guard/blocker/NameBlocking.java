@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.callbacks.XC_LoadPackage;
 import io.xlr8labs.guard.Main;
+import io.xlr8labs.guard.providers.ProviderSettings;
 
 /**
  * Created by fatminmin on 2015/10/27.
@@ -14,6 +15,8 @@ import io.xlr8labs.guard.Main;
 //TODO Use newer XposedHelpers class, Fix formatting
 public final class NameBlocking
 {
+    // One cleaned app per process, so its choices can be held here for the view hooks
+    private static ProviderSettings settings;
 
     private static boolean matchBannerName(String clazzName, String banner, String bannerPrefix)
     {
@@ -34,13 +37,16 @@ public final class NameBlocking
 
         // corner case
         if (clazzName.startsWith("com.google.ads"))
-            return true;
+            return settings.isBlocked("google");
 
         for (Blocker blocker : Main.blockers)
         {
             String name = blocker.getClass().getSimpleName();
             String banner = blocker.getBanner();
             String bannerPrefix = blocker.getBannerPrefix();
+
+            if (!settings.runsBlocker(name))
+                continue;
 
             // prefix is used to detect adview obfuscate by proguard
             if (matchBannerName(clazzName, banner, bannerPrefix))
@@ -92,8 +98,10 @@ public final class NameBlocking
         }
     }
 
-    public static void nameBasedBlocking(final String pkgName, final XC_LoadPackage.LoadPackageParam lpparam)
+    public static void nameBasedBlocking(final String pkgName, final XC_LoadPackage.LoadPackageParam lpparam, ProviderSettings providerSettings)
     {
+        settings = providerSettings;
+
         Util.hookAllMethods("android.view.ViewGroup", lpparam.classLoader, "addView", new XC_MethodHook()
         {
 

@@ -48,6 +48,16 @@ public final class ProviderSettings
     }
 
     /**
+     * Whether a blocker runs in this app: not when its provider is allowed, so its ads come through.
+     */
+    public boolean runsBlocker(String blockerName)
+    {
+        Provider provider = ProviderCatalogue.forBlocker(blockerName);
+
+        return provider == null || isBlocked(provider.id);
+    }
+
+    /**
      * A blocked host also covers its subdomains, as blocking a provider's domain is meant to.
      */
     public boolean isHostBlocked(String host)
