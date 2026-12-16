@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Tapping an app now opens a page for it: ads blocked in total and today, recent ad activity, every ad provider found and the addresses each one uses. It also shows full-screen ads that were allowed to play, and links opened by ads, including the small "i" button, under the provider that showed them.
+- You can block or allow each ad provider and each address for one app. Choose "Chosen providers" to keep an app's ads and block only the providers you pick, such as one whose ads run too long in a game.
 - Telegram no longer shows sponsored messages in channels, sponsored channels in search, or ads in videos. This also works in apps built on Telegram, such as Plus Messenger.
 - CoinMarketCap's own ads are gone: the banners on its screens and the ad shown when it opens. Its Buy button still lists exchanges as before.
 - The README now says what XLR8 Guard can't block: sponsored posts in the Facebook feed, and ads in Chrome and other browsers.

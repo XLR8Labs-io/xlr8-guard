@@ -19,7 +19,6 @@ import android.widget.TextView;
 import androidx.activity.OnBackPressedCallback;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SearchView;
-import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
@@ -90,11 +89,8 @@ public class MainActivity extends AppCompatActivity
         super.onCreate(savedInstanceState);
         prefFileManager.fixFolderPermissionsAsync();
 
-        Context deviceContext = ContextCompat.createDeviceProtectedStorageContext(this);
-        if (deviceContext == null) deviceContext = this;
-
         uiPref = getSharedPreferences(Common.UI_PREFS, MODE_PRIVATE);
-        modPref = deviceContext.getSharedPreferences(Common.MOD_PREFS, Common.getPrefMode());
+        modPref = UIUtils.modPref(this);
 
         setContentView(R.layout.activity_main);
 

@@ -22,7 +22,7 @@ import java.util.Map;
 import io.xlr8labs.guard.Common;
 import io.xlr8labs.guard.R;
 import io.xlr8labs.guard.stats.AppStats;
-import io.xlr8labs.guard.ui.AppDetailsSheet;
+import io.xlr8labs.guard.ui.AppPageActivity;
 import io.xlr8labs.guard.ui.BlockingMode;
 import io.xlr8labs.guard.ui.models.AppDetails;
 
@@ -85,8 +85,7 @@ public class AppsAdapter extends RecyclerView.Adapter<AppsAdapter.ViewHolder>
         holder.blockSwitch.setContentDescription(activity.getString(R.string.block_ads_in, app.getName()));
         holder.blockSwitch.setOnCheckedChangeListener((button, checked) -> setBlockingEnabled(app.getPackageName(), checked));
 
-        holder.itemView.setOnClickListener(v ->
-                AppDetailsSheet.newInstance(app.getName(), app.getPackageName(), appStats).show(activity.getSupportFragmentManager(), "details"));
+        holder.itemView.setOnClickListener(v -> activity.startActivity(AppPageActivity.intent(activity, app.getPackageName(), app.getName())));
     }
 
     @Override

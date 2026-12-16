@@ -20,6 +20,7 @@ import com.google.android.material.textfield.TextInputLayout;
 
 import io.xlr8labs.guard.Common;
 import io.xlr8labs.guard.R;
+import io.xlr8labs.guard.ui.UIUtils;
 import io.xlr8labs.guard.dns.DnsProvider;
 
 /**
@@ -41,7 +42,7 @@ public class DnsDialogFragment extends DialogFragment
     @Override
     public Dialog onCreateDialog(@Nullable Bundle savedInstanceState)
     {
-        final SharedPreferences modPref = UrlExceptionsDialogFragment.modPref(requireContext());
+        final SharedPreferences modPref = UIUtils.modPref(requireContext());
         final String stored = modPref.getString(Common.KEY_DNS_URL, "");
         final DnsProvider storedProvider = DnsProvider.of(stored);
 

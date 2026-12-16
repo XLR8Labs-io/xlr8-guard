@@ -21,9 +21,6 @@
         <item quantity="other">%d ads blocked</item>
     </plurals>
 
-    <string name="details_ad_networks">Ad networks found</string>
-    <string name="msg_not_detected">None yet</string>
-    <string name="details_ads_blocked">Ads blocked</string>
     <string name="option_enable_url_filter">URL filtering</string>
     <string name="details_url_filter_hint">Also blocks ad addresses that load in web pages. Some apps may stop working; if a site breaks, add it to URL filtering exceptions in Settings.</string>
     <string name="details_restart">Restart app</string>
@@ -58,4 +55,33 @@
     <string name="dns_nextdns_invalid">Use the ID from your NextDNS setup page, such as abc123</string>
     <string name="dns_custom_invalid">Enter an address starting with https://</string>
     <string name="dns_explanation">Cleaned apps look up addresses with this provider instead of the phone\'s DNS. Web pages and game engines inside them still use the phone\'s DNS. Apps pick up changes when they restart.</string>
+    <string name="action_back">Back</string>
+    <string name="page_block_ads">Block ads in this app</string>
+    <string name="page_restart_hint">Restart the app to apply your changes.</string>
+    <plurals name="page_totals">
+        <item quantity="one">%1$d ad blocked · %2$d today</item>
+        <item quantity="other">%1$d ads blocked · %2$d today</item>
+    </plurals>
+    <string name="page_blocking">Blocking</string>
+    <string name="page_mode_all">All ads</string>
+    <string name="page_mode_chosen">Chosen providers</string>
+    <string name="page_mode_all_hint">Every ad provider is blocked. Switch one off to let its ads through.</string>
+    <string name="page_mode_chosen_hint">Ads show as usual. Switch on the providers you want blocked, such as one whose ads run too long.</string>
+    <string name="page_recent">Recent activity</string>
+    <string name="page_recent_empty">Nothing recorded yet. Use the app, and its ads show up here.</string>
+    <string name="page_providers">Ad providers</string>
+    <string name="page_providers_empty">No ad providers found yet.</string>
+    <string name="page_other_hosts">Other ad addresses</string>
+    <string name="page_addresses_note">Addresses are listed when the app looks them up through Android\'s Java network calls. Ads in web pages and game engines don\'t show here, so lists can be incomplete.</string>
+    <string name="provider_summary">Blocked %1$d · shown %2$d</string>
+    <string name="provider_note_mediator">Picks the network for each ad. Blocking it blocks every network it serves.</string>
+    <string name="provider_note_lookups">Blocked by stopping its address lookups, which can miss some.</string>
+    <string name="block_provider">Block %s</string>
+    <string name="event_shown">Full-screen ad shown</string>
+    <string name="event_link">Opened %s</string>
+    <string name="event_link_store">Opened the Play Store</string>
+    <string name="event_blocked">Blocked: %s</string>
+    <string name="event_blocked_plain">Ad blocked</string>
+    <string name="event_web_ad">Web page ad</string>
+    <string name="event_address">Blocked address</string>
 </resources>

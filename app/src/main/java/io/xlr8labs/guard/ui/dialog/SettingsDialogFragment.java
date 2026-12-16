@@ -17,6 +17,7 @@ import com.google.android.material.materialswitch.MaterialSwitch;
 
 import io.xlr8labs.guard.Common;
 import io.xlr8labs.guard.R;
+import io.xlr8labs.guard.ui.UIUtils;
 import io.xlr8labs.guard.ui.MainActivity;
 import io.xlr8labs.guard.ui.ThemeSetting;
 
@@ -59,7 +60,7 @@ public class SettingsDialogFragment extends DialogFragment
                 (key, result) -> showUrlExceptionsCount(urlExceptionsSummary));
 
         final TextView dnsSummary = view.findViewById(R.id.settings_dns_summary);
-        final SharedPreferences modPref = UrlExceptionsDialogFragment.modPref(requireContext());
+        final SharedPreferences modPref = UIUtils.modPref(requireContext());
         dnsSummary.setText(DnsDialogFragment.summary(requireContext(), modPref));
         view.findViewById(R.id.settings_dns).setOnClickListener(v ->
                 DnsDialogFragment.newInstance().show(getParentFragmentManager(), "dns"));
@@ -75,7 +76,7 @@ public class SettingsDialogFragment extends DialogFragment
 
     private void showUrlExceptionsCount(TextView summary)
     {
-        int count = UrlExceptionsDialogFragment.read(UrlExceptionsDialogFragment.modPref(requireContext())).size();
+        int count = UrlExceptionsDialogFragment.read(UIUtils.modPref(requireContext())).size();
 
         summary.setText(count == 0 ? getString(R.string.url_exceptions_none) : getResources().getQuantityString(R.plurals.url_exceptions_count, count, count));
     }

@@ -6,7 +6,6 @@
 
     <string name="msg_xposed_not_enabled">Xposed etkin değil</string>
     <string name="msg_show_system_apps">Sistem uygulamalarını göster</string>
-    <string name="msg_not_detected">Algılanmadı</string>
     <string name="msg_app_launch_fail">Bu uygulama başlatılamıyor</string>
 
     <string name="option_enable_url_filter">URL filtrelemeyi etkinleştir</string>

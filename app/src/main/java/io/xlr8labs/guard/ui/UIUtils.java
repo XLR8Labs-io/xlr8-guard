@@ -4,8 +4,12 @@ import android.app.Activity;
 import android.app.ActivityManager;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Toast;
+import androidx.core.content.ContextCompat;
+
+import io.xlr8labs.guard.Common;
 import io.xlr8labs.guard.R;
 
 /**
@@ -17,6 +21,18 @@ public final class UIUtils
     private UIUtils() throws InstantiationException
     {
         throw new InstantiationException("This class is not for instantiation");
+    }
+
+    /**
+     * The module settings the hooks read. They live in device-protected storage so the hooks can read them
+     * before the phone is first unlocked.
+     */
+    public static SharedPreferences modPref(Context context)
+    {
+        Context deviceContext = ContextCompat.createDeviceProtectedStorageContext(context);
+        if (deviceContext == null) deviceContext = context;
+
+        return deviceContext.getSharedPreferences(Common.MOD_PREFS, Common.getPrefMode());
     }
 
     static public void restartApp(Context context, String packageName)

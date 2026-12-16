@@ -6,6 +6,5 @@
 
     <string name="msg_xposed_not_enabled">Xposed não está ativado</string>
     <string name="msg_show_system_apps">Mostrar apps do sistema</string>
-    <string name="msg_not_detected">Não detectado</string>
     <string name="option_enable_url_filter">Ativar filtro de url</string>
 </resources>
