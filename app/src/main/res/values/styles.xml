@@ -37,6 +37,8 @@
         <item name="colorOutlineVariant">@color/md_outline_variant</item>
         <item name="android:statusBarColor">@color/md_surface</item>
         <item name="android:windowLightStatusBar">@bool/light_system_bars</item>
+        <!-- AppCompat's menu text is all caps; Material 3 text actions are not -->
+        <item name="actionMenuTextAppearance">@style/TextAppearance.Material3.LabelLarge</item>
     </style>
 
     <style name="PageSection">

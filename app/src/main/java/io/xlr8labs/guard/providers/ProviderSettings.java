@@ -48,6 +48,22 @@ public final class ProviderSettings
     }
 
     /**
+     * The blockers that do not run in this app, for code that checks often, such as on every view added.
+     */
+    public Set<String> skippedBlockers()
+    {
+        Set<String> skipped = new HashSet<>();
+
+        for (Provider provider : ProviderCatalogue.ALL)
+        {
+            if (!isBlocked(provider.id))
+                skipped.addAll(provider.blockers);
+        }
+
+        return skipped;
+    }
+
+    /**
      * Whether a blocker runs in this app: not when its provider is allowed, so its ads come through.
      */
     public boolean runsBlocker(String blockerName)

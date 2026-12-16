@@ -73,6 +73,23 @@ public final class EventReporter
         rememberedHosts.put(host, providerId);
     }
 
+    /**
+     * Loads the hosts credited in earlier sessions as soon as the app exists, since ad SDKs start looking up
+     * their servers while it is still starting.
+     */
+    public static void start(final Application app)
+    {
+        worker.execute(new Runnable()
+        {
+            @Override
+            public void run()
+            {
+                if (!hostsLoaded)
+                    loadRememberedHosts(app);
+            }
+        });
+    }
+
     private static void scheduleFlush()
     {
         if (flushScheduled.compareAndSet(false, true))
@@ -121,7 +138,9 @@ public final class EventReporter
 
         try
         {
-            app.getContentResolver().bulkInsert(Uri.parse(Common.URI_EVENTS), rows);
+            int accepted = app.getContentResolver().bulkInsert(Uri.parse(Common.URI_EVENTS), rows);
+            if (accepted < rows.length)
+                Util.log(packageName, "XLR8 Guard kept " + accepted + " of " + rows.length + " ad activity reports");
         }
         catch (Exception e)
         {

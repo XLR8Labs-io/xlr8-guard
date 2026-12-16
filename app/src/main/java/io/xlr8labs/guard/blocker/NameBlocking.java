@@ -9,6 +9,9 @@ import de.robv.android.xposed.callbacks.XC_LoadPackage;
 import io.xlr8labs.guard.Main;
 import io.xlr8labs.guard.providers.ProviderSettings;
 
+import java.util.Collections;
+import java.util.Set;
+
 /**
  * Created by fatminmin on 2015/10/27.
  */
@@ -17,6 +20,7 @@ public final class NameBlocking
 {
     // One cleaned app per process, so its choices can be held here for the view hooks
     private static ProviderSettings settings;
+    private static Set<String> skippedBlockers = Collections.emptySet();
 
     private static boolean matchBannerName(String clazzName, String banner, String bannerPrefix)
     {
@@ -45,11 +49,10 @@ public final class NameBlocking
             String banner = blocker.getBanner();
             String bannerPrefix = blocker.getBannerPrefix();
 
-            if (!settings.runsBlocker(name))
-                continue;
 
             // prefix is used to detect adview obfuscate by proguard
-            if (matchBannerName(clazzName, banner, bannerPrefix))
+            // Checked after the match: this runs for every view an app adds
+            if (matchBannerName(clazzName, banner, bannerPrefix) && !skippedBlockers.contains(name))
             {
                 Util.notifyAdNetwork(context, pkgName, name);
 
@@ -101,6 +104,7 @@ public final class NameBlocking
     public static void nameBasedBlocking(final String pkgName, final XC_LoadPackage.LoadPackageParam lpparam, ProviderSettings providerSettings)
     {
         settings = providerSettings;
+        skippedBlockers = providerSettings.skippedBlockers();
 
         Util.hookAllMethods("android.view.ViewGroup", lpparam.classLoader, "addView", new XC_MethodHook()
         {

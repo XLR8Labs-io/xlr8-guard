@@ -141,6 +141,18 @@ public final class ProviderCatalogue
         return null;
     }
 
+    /**
+     * A blocked ad, credited by its site: the ad class, optionally followed by "#" and the hooked method.
+     */
+    public static AdEvent blockedEvent(String site, long time)
+    {
+        String adClass = site == null ? null : site.split("#", 2)[0];
+        Provider provider = forClass(adClass);
+        String detail = adClass == null ? null : adClass.substring(Math.max(adClass.lastIndexOf('.'), adClass.lastIndexOf('$')) + 1);
+
+        return new AdEvent(AdEvent.Kind.BLOCKED, provider == null ? null : provider.id, detail, time, 1);
+    }
+
     private static Provider network(String id, String name, String[] packages, String... blockers)
     {
         return new Provider(id, name, packages, blockers, false, true);

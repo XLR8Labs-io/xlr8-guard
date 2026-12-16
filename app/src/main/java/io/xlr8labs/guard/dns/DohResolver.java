@@ -50,7 +50,8 @@ final class DohResolver
 
     String providerHost()
     {
-        return url.getHost();
+        // Compared with lookups, which are lower-cased; a custom address keeps the case it was typed in
+        return url.getHost().toLowerCase(Locale.ROOT);
     }
 
     /**

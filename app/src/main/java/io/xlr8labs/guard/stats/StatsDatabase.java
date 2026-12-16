@@ -3,6 +3,7 @@ package io.xlr8labs.guard.stats;
 import android.content.ContentValues;
 import android.content.Context;
 import android.database.Cursor;
+import android.database.DatabaseUtils;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import android.database.sqlite.SQLiteStatement;
@@ -39,6 +40,8 @@ public final class StatsDatabase extends SQLiteOpenHelper
 
     // The newest events kept per app; totals are kept separately and are not affected
     private static final int EVENT_LIMIT = 200;
+    // Addresses kept per app; any app can report about itself, so this bounds what one can store
+    private static final int ADDRESS_LIMIT = 500;
 
     private static StatsDatabase instance;
 
@@ -315,7 +318,8 @@ public final class StatsDatabase extends SQLiteOpenHelper
     {
         // A lookup no provider was credited with never replaces a provider found earlier
         if (update(db, "UPDATE ADDRESSES SET LOOKUPS = LOOKUPS + ?, LAST_SEEN = ?, PROVIDER = COALESCE(?, PROVIDER) WHERE PKG_NAME = ? AND HOST = ?",
-                event.count, event.time, event.providerId, packageName, event.detail) == 0)
+                event.count, event.time, event.providerId, packageName, event.detail) == 0
+                && DatabaseUtils.queryNumEntries(db, "ADDRESSES", "PKG_NAME = ?", new String[]{packageName}) < ADDRESS_LIMIT)
             db.execSQL("INSERT INTO ADDRESSES (PKG_NAME, HOST, PROVIDER, LOOKUPS, LAST_SEEN) VALUES (?, ?, ?, ?, ?)",
                     new Object[]{packageName, event.detail, event.providerId, event.count, event.time});
     }

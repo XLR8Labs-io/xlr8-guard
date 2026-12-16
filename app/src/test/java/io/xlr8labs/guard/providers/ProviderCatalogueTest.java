@@ -104,4 +104,23 @@ public class ProviderCatalogueTest
             frames[i] = new StackTraceElement(classNames[i], "run", null, 0);
         return frames;
     }
+
+    @Test
+    public void blockedTelegramRequestIsCreditedToTelegram()
+    {
+        AdEvent event = ProviderCatalogue.blockedEvent("org.telegram.tgnet.TLRPC$TL_messages_getSponsoredMessages", 7);
+
+        assertEquals("telegram", event.providerId);
+        assertEquals("TL_messages_getSponsoredMessages", event.detail);
+    }
+
+    @Test
+    public void blockedSiteNamesItsClassWithoutTheMethod()
+    {
+        AdEvent event = ProviderCatalogue.blockedEvent("com.vungle.ads.BaseFullscreenAd#load", 7);
+
+        assertEquals("vungle", event.providerId);
+        assertEquals("BaseFullscreenAd", event.detail);
+        assertNull(ProviderCatalogue.blockedEvent(null, 7).detail);
+    }
 }

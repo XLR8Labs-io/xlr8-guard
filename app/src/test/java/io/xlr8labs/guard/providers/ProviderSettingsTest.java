@@ -51,4 +51,13 @@ public class ProviderSettingsTest
         assertFalse(settings.runsBlocker("GoogleGmsDoubleClick"));
         assertTrue(settings.runsBlocker("Vungle"));
     }
+
+    @Test
+    public void skippedBlockersAreWorkedOutOnce()
+    {
+        ProviderSettings settings = new ProviderSettings(true, Collections.singleton("google"), NONE);
+
+        assertTrue(settings.skippedBlockers().containsAll(java.util.Arrays.asList("GoogleGms", "GoogleAdmob", "GoogleGmsDoubleClick")));
+        assertFalse(settings.skippedBlockers().contains("Vungle"));
+    }
 }

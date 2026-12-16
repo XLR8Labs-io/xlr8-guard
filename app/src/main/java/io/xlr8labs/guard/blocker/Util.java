@@ -124,11 +124,7 @@ public final class Util
         if (!blockedAdCounter.isNewAd(receiver, site, args))
             return;
 
-        String adClass = site == null ? null : site.split("#", 2)[0];
-        Provider provider = ProviderCatalogue.forClass(adClass);
-
-        EventReporter.report(new AdEvent(AdEvent.Kind.BLOCKED, provider == null ? null : provider.id,
-                adClass == null ? null : adClass.substring(adClass.lastIndexOf('.') + 1), System.currentTimeMillis(), 1));
+        EventReporter.report(ProviderCatalogue.blockedEvent(site, System.currentTimeMillis()));
     }
 
     /**

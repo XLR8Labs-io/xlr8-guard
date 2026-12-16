@@ -70,7 +70,7 @@ public class TelegramSponsored extends Blocker
                         return;
 
                     Util.log(packageName, "TelegramSponsored: answered " + request.getClass().getSimpleName() + " with no sponsored content");
-                    Util.countBlockedAd(packageName, request, null, null);
+                    Util.countBlockedAd(packageName, request, request.getClass().getName(), null);
 
                     onComplete.invoke(delegate, XposedHelpers.newInstance(replyClass), null);
                     param.setResult(null);

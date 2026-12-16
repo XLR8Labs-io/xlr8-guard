@@ -203,6 +203,7 @@ public class Main implements IXposedHookZygoteInit, IXposedHookLoadPackage
             return;
 
         Util.log(packageName, "is enabled for XLR8 Guard");
+        EventReporter.start(app);
 
         // Api based blocking
         ApiBlocking.handle(packageName, lpparam, app, settings);

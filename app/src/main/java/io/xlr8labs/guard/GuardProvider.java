@@ -15,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 
 import io.xlr8labs.guard.providers.AdEvent;
+import io.xlr8labs.guard.providers.EventValidation;
 import io.xlr8labs.guard.stats.StatsDatabase;
 
 public class GuardProvider extends ContentProvider
@@ -90,7 +91,8 @@ public class GuardProvider extends ContentProvider
         return 1;
     }
 
-    /* A batch of ad activity from one app; refused whole if any row names another app */
+    /* A batch of ad activity from one app: refused whole if any row names another app, and rows that are not
+       well formed are skipped */
     @Override
     public int bulkInsert(@NonNull Uri uri, @NonNull ContentValues[] rows)
     {
@@ -104,35 +106,32 @@ public class GuardProvider extends ContentProvider
         List<AdEvent> events = new ArrayList<>(rows.length);
         for (ContentValues row : rows)
         {
-            AdEvent event = toEvent(row);
-            if (event == null || !pkgName.equals(row.getAsString(Common.KEY_PKG_NAME)))
+            if (!pkgName.equals(row.getAsString(Common.KEY_PKG_NAME)))
                 return 0;
 
-            events.add(event);
+            AdEvent event = toEvent(row);
+            if (event != null)
+                events.add(event);
         }
 
         StatsDatabase.get(getContext()).recordEvents(pkgName, events);
-        return rows.length;
+        return events.size();
     }
 
     private static AdEvent toEvent(ContentValues row)
     {
         Long time = row.getAsLong(Common.KEY_TIME);
         Integer count = row.getAsInteger(Common.KEY_COUNT);
-        String detail = row.getAsString(Common.KEY_DETAIL);
 
-        if (time == null || count == null || count < 1)
+        if (time == null || count == null)
             return null;
 
         try
         {
-            AdEvent.Kind kind = AdEvent.Kind.valueOf(row.getAsString(Common.KEY_KIND));
+            AdEvent event = new AdEvent(AdEvent.Kind.valueOf(row.getAsString(Common.KEY_KIND)), row.getAsString(Common.KEY_PROVIDER),
+                    row.getAsString(Common.KEY_DETAIL), time, count);
 
-            // Hosts are stored and shown, so they are held to the shape of a host name
-            if ((kind == AdEvent.Kind.LOOKUP || kind == AdEvent.Kind.LINK) && (detail == null || !detail.matches("[A-Za-z0-9.-]{1,253}")))
-                return null;
-
-            return new AdEvent(kind, row.getAsString(Common.KEY_PROVIDER), detail, time, count);
+            return EventValidation.isValid(event) ? event : null;
         }
         catch (IllegalArgumentException | NullPointerException e)
         {
